@@ -1,0 +1,128 @@
+import ActivityKit
+import SwiftUI
+import WidgetKit
+
+// Lock Screen and Dynamic Island countdown to the next prayer. The app starts and updates it
+// (modules/ratb-live, src/lib/live.js); the times for the next 24 hours travel with it, so when one
+// prayer comes in the view moves on to the next.
+
+private let lBg = Color(red: 15 / 255, green: 26 / 255, blue: 25 / 255)
+private let lFg = Color(red: 233 / 255, green: 229 / 255, blue: 217 / 255)
+private let lMuted = Color(red: 143 / 255, green: 162 / 255, blue: 157 / 255)
+private let lBrass = Color(red: 214 / 255, green: 166 / 255, blue: 81 / 255)
+
+struct NextPrayer: Equatable {
+  let name: String
+  let at: Date
+}
+
+func nextPrayer(in state: PrayerCountdownAttributes.ContentState, now: Date = Date()) -> NextPrayer? {
+  for (i, t) in state.times.enumerated() where t > now.timeIntervalSince1970 {
+    return NextPrayer(name: i < state.names.count ? state.names[i] : "", at: Date(timeIntervalSince1970: t))
+  }
+  return nil
+}
+
+private struct Countdown: View {
+  let to: Date
+  var body: some View {
+    // Counts down and stops at 0:00 (instead of counting up again like .timer).
+    Text(timerInterval: Date()...max(Date(), to), countsDown: true)
+      .monospacedDigit()
+  }
+}
+
+private struct BeadMark: View {
+  var size: CGFloat = 18
+  var body: some View {
+    ZStack {
+      ForEach(0..<15, id: \.self) { i in
+        let a = (-90 + 360 / 16.6 * (1.3 + Double(i))) * .pi / 180
+        Circle().fill(lBrass).frame(width: size * 0.13, height: size * 0.13)
+          .offset(x: size * 0.4 * cos(a), y: size * 0.4 * sin(a))
+      }
+      Capsule().fill(lBrass).frame(width: size * 0.09, height: size * 0.22).offset(y: -size * 0.42)
+    }
+    .frame(width: size, height: size)
+  }
+}
+
+struct PrayerLockScreenView: View {
+  let context: ActivityViewContext<PrayerCountdownAttributes>
+
+  var body: some View {
+    let np = nextPrayer(in: context.state)
+    HStack(spacing: 12) {
+      BeadMark(size: 30)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(context.state.next.uppercased()).font(.system(size: 11, weight: .semibold)).foregroundStyle(lMuted)
+        Text(np?.name ?? "—").font(.system(size: 20, weight: .semibold)).foregroundStyle(lFg)
+        if !context.attributes.place.isEmpty {
+          Text(context.attributes.place).font(.system(size: 12)).foregroundStyle(lMuted).lineLimit(1)
+        }
+      }
+      Spacer(minLength: 8)
+      VStack(alignment: .trailing, spacing: 2) {
+        if let np {
+          Countdown(to: np.at).font(.system(size: 28, weight: .light, design: .serif)).foregroundStyle(lBrass)
+            .multilineTextAlignment(.trailing).frame(maxWidth: 120, alignment: .trailing)
+          Text(np.at, style: .time).font(.system(size: 12)).foregroundStyle(lMuted)
+        }
+      }
+    }
+    .padding(16)
+    .environment(\.layoutDirection, context.state.rtl ? .rightToLeft : .leftToRight)
+    .activityBackgroundTint(lBg)
+    .activitySystemActionForegroundColor(lFg)
+  }
+}
+
+struct PrayerLiveActivity: Widget {
+  var body: some WidgetConfiguration {
+    ActivityConfiguration(for: PrayerCountdownAttributes.self) { context in
+      PrayerLockScreenView(context: context)
+    } dynamicIsland: { context in
+      let np = nextPrayer(in: context.state)
+      return DynamicIsland {
+        DynamicIslandExpandedRegion(.leading) {
+          HStack(spacing: 6) {
+            BeadMark(size: 20)
+            VStack(alignment: .leading, spacing: 0) {
+              Text(context.state.next).font(.system(size: 11)).foregroundStyle(lMuted)
+              Text(np?.name ?? "—").font(.system(size: 17, weight: .semibold)).foregroundStyle(lFg)
+            }
+          }
+          .padding(.leading, 4)
+        }
+        DynamicIslandExpandedRegion(.trailing) {
+          if let np {
+            VStack(alignment: .trailing, spacing: 0) {
+              Countdown(to: np.at).font(.system(size: 22, weight: .light, design: .serif)).foregroundStyle(lBrass)
+                .multilineTextAlignment(.trailing).frame(maxWidth: 100, alignment: .trailing)
+              Text(np.at, style: .time).font(.system(size: 11)).foregroundStyle(lMuted)
+            }
+            .padding(.trailing, 4)
+          }
+        }
+        DynamicIslandExpandedRegion(.bottom) {
+          if !context.attributes.place.isEmpty {
+            Text(context.attributes.place).font(.system(size: 12)).foregroundStyle(lMuted).lineLimit(1)
+          }
+        }
+      } compactLeading: {
+        HStack(spacing: 4) {
+          BeadMark(size: 16)
+          Text(np?.name ?? "").font(.system(size: 13, weight: .semibold)).foregroundStyle(lFg).lineLimit(1)
+        }
+      } compactTrailing: {
+        if let np {
+          Countdown(to: np.at).font(.system(size: 13, weight: .semibold)).foregroundStyle(lBrass)
+            .multilineTextAlignment(.trailing).frame(maxWidth: 52)
+        }
+      } minimal: {
+        BeadMark(size: 16)
+      }
+      .keylineTint(lBrass)
+    }
+  }
+}

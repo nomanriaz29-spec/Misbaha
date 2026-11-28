@@ -8,5 +8,7 @@ struct RatbWidgets: WidgetBundle {
     TodayPrayersWidget()
     VerseOfTheDayWidget()
     SalahTrackerWidget()
+    CounterWidget()
+    PrayerLiveActivity()
   }
 }

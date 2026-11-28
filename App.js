@@ -19,6 +19,8 @@ import { loadHistory, saveHistory, flushHistory, record, seedToday } from './src
 import { loadSalah, saveSalah, togglePrayed } from './src/lib/salah';
 import { prayedFromResponse } from './src/lib/salahActions';
 import { syncSalahWidget } from './src/lib/widget';
+import { takeCounterTaps, applyTaps, writeCounterWidget } from './src/lib/counterWidget';
+import { syncLiveActivity } from './src/lib/live';
 import { refreshAndroidWidgets } from './src/widgets/android';
 import { isValidKey, isOpenableKey, isDone, setCustomRegistry } from './src/lib/recommend';
 import { applyLang, needsDirectionChange, setDirection, t } from './src/i18n';
@@ -88,6 +90,10 @@ export default function App() {
       await setupChannel();
       setNotifOn(await hasNotificationPermission());
       if (s.onboarded) { rescheduleAll(s).catch(() => {}); registerBackgroundRefresh(); checkTravel(s); }
+      // counts made on the iPhone counter widget (after the first render, so they go into history)
+      const taps = takeCounterTaps();
+      if (taps) setTimeout(() => setProgress((cur) => applyTaps(cur, taps)), 0);
+      syncLiveActivity(s);
     })();
   }, []);
 
@@ -117,12 +123,20 @@ export default function App() {
     setHistory((h) => { const n = record(h, key, delta, doneDelta); saveHistory(n); return n; });
   }, [progress]);
 
+  // Keep the iPhone counter widget showing what the counter has open (written at most every half second).
+  useEffect(() => {
+    if (!progress) return;
+    const id = setTimeout(() => writeCounterWidget(progress), 500);
+    return () => clearTimeout(id);
+  }, [progress]);
+
   const update = useCallback((patch) => {
     setSettings((cur) => {
       const next = { ...cur, ...patch };
       applyLang(next.lang); // notifications and the widget use the new language
       saveSettings(next);
       rescheduleAll(next).catch(() => {});
+      syncLiveActivity(next);
       return next;
     });
   }, []);
@@ -141,6 +155,9 @@ export default function App() {
       if (st !== 'active') { flushHistory(); return; }
       setProgressState((cur) => (cur && cur.day !== todayKey() ? { day: todayKey(), total: 0, cur: cur.cur, prog: {} } : cur));
       setNotifOn(await hasNotificationPermission());
+      const taps = takeCounterTaps(); // counted on the widget while the app was closed
+      if (taps) setProgress((cur) => applyTaps(cur, taps));
+      syncLiveActivity(settingsRef.current);
       // prayers ticked on a widget or from a notification while the app was closed
       const fresh = await loadSalah();
       const synced = syncSalahWidget(fresh);

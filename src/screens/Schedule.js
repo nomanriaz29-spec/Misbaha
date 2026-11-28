@@ -175,6 +175,15 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
           </View>
           <Toggle value={alert.on} onChange={(v) => update({ alert: { ...alert, on: v } })} />
         </Row>
+        {Platform.OS === 'ios' && (
+          <Row>
+            <View style={{ flex: 1 }}>
+              <T>{t('live.toggle')}</T>
+              <T style={{ color: theme.muted, fontSize: 14 }}>{t('live.toggleSub')}</T>
+            </View>
+            <Toggle value={!!settings.liveCountdown} onChange={(v) => update({ liveCountdown: v })} />
+          </Row>
+        )}
         {alert.on && (
           <Row style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
             <T>{t('alert.sound')}</T>

@@ -24,6 +24,7 @@ export const DEFAULT_SETTINGS = {
   whiteDays: true, // reminder before the 13th-15th of each Hijri month
   ramadan: true, // suhoor reminders and iftar countdown in Ramadan
   verseEvery: 'day', // verse widget changes every 'day' or every 'hour'
+  liveCountdown: false, // iPhone: countdown to the next prayer on the Lock Screen and in the Dynamic Island
   mosqueHint: true, // show the "Set your mosque" card on the counter until set or hidden
   mosque: null, // { name, osm, lat, lng, jamaat: { fajr: { mode: 'after', min } | { mode: 'fixed', time } ... }, remind }
 };
@@ -82,6 +83,7 @@ function cleanSettings(s) {
     whiteDays: s.whiteDays !== false,
     ramadan: s.ramadan !== false,
     verseEvery: s.verseEvery === 'hour' ? 'hour' : 'day',
+    liveCountdown: s.liveCountdown === true,
     mosqueHint: s.mosqueHint !== false,
     mosque: cleanMosque(s.mosque),
   };
