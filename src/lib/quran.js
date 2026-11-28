@@ -1,13 +1,22 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Quran text is large, so each file is only loaded the first time it's needed.
-let AR = null, EN = null, UR = null, META = null;
+let AR = null, META = null;
+const TR_CACHE = {};
+// Each translation is a separate file, loaded the first time it's opened.
+const TR_FILES = {
+  en: () => require('../data/quran/en.json'),
+  ur: () => require('../data/quran/ur.json'),
+  id: () => require('../data/quran/id.json'),
+  tr: () => require('../data/quran/tr.json'),
+  bn: () => require('../data/quran/bn.json'),
+  fr: () => require('../data/quran/fr.json'),
+};
 export const meta = () => (META || (META = require('../data/quran/meta.json')));
 export const arabic = (s) => (AR || (AR = require('../data/quran/ar.json')))[s - 1];
 export function translation(s, lang) {
-  if (lang === 'en') return (EN || (EN = require('../data/quran/en.json')))[s - 1];
-  if (lang === 'ur') return (UR || (UR = require('../data/quran/ur.json')))[s - 1];
-  return null;
+  if (!TR_FILES[lang]) return null;
+  return (TR_CACHE[lang] || (TR_CACHE[lang] = TR_FILES[lang]()))[s - 1];
 }
 
 // meta row: [arabicName, name, englishMeaning, 'M'|'D', verses, juz, page]
@@ -22,12 +31,12 @@ export const BISMILLAH = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ �
 export const hasBismillahHeader = (s) => s !== 1 && s !== 9;
 
 const KEY = 'ratb.quran';
-export const TR_OPTIONS = ['off', 'en', 'ur', 'both'];
+export const TR_OPTIONS = ['off', 'en', 'ur', 'id', 'tr', 'bn', 'fr', 'both'];
 // Which translation to show under each verse. Older saves only had showTr (on/off, following the app language).
 export function pickTr(saved, appLang) {
   if (TR_OPTIONS.includes(saved.tr)) return saved.tr;
   if (saved.showTr === false) return 'off';
-  return appLang === 'ur' ? 'ur' : appLang === 'en' ? 'en' : 'off';
+  return appLang === 'ar' ? 'off' : TR_FILES[appLang] ? appLang : 'en';
 }
 const DEFAULT = { last: null, marks: [], tr: null, size: 1 };
 const validRef = (r) => r && Number.isInteger(r.s) && r.s >= 1 && r.s <= 114 && Number.isInteger(r.a) && r.a >= 1 && r.a <= 286;

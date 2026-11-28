@@ -3,9 +3,12 @@ import { Modal, View, Text, Pressable, TextInput, FlatList, StyleSheet, useWindo
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { surahInfo, arabic, translation, arabicNumber, BISMILLAH, hasBismillahHeader, loadQuranState, saveQuranState, TR_OPTIONS } from '../lib/quran';
 import { t, getLang } from '../i18n';
+import VerseCard from '../components/VerseCard';
 import { FONTS } from '../theme';
 
 const SIZES = [0.85, 1, 1.2, 1.4];
+// Translations named in their own language in the menu, whatever the app language.
+const NATIVE = { id: 'Bahasa Indonesia', tr: 'Türkçe', bn: 'বাংলা', fr: 'Français' };
 const ALL = Array.from({ length: 114 }, (_, i) => i + 1);
 
 // Quran reader: surah list with search, continue reading, bookmarks and a Friday shortcut to al-Kahf.
@@ -131,12 +134,13 @@ function Reader({ surah, startAyah, state, update, lang, theme, listRef, selecte
   const info = surahInfo(surah);
   const ar = useMemo(() => arabic(surah), [surah]);
   const mode = state.tr || 'off';
-  const en = useMemo(() => (mode === 'en' || mode === 'both' ? translation(surah, 'en') : null), [surah, mode]);
-  const ur = useMemo(() => (mode === 'ur' || mode === 'both' ? translation(surah, 'ur') : null), [surah, mode]);
+  // One or two translations under each verse ('both' = English + Urdu).
+  const trs = useMemo(() => (mode === 'off' ? [] : (mode === 'both' ? ['en', 'ur'] : [mode]).map((l) => ({ l, text: translation(surah, l) })).filter((x) => x.text)), [surah, mode]);
+  const [shareAyah, setShareAyah] = useState(null); // verse number whose picture card is open
   const [menu, setMenu] = useState(null); // { y, right } of the open dropdown, placed under its button ('right' is mirrored in RTL layouts)
   const trBtn = useRef(null);
   const openMenu = () => trBtn.current?.measureInWindow((x, y, w, h) => setMenu({ y: y + h + 6, right: Math.max(8, I18nManager.isRTL ? x : winW - x - w) }));
-  const trLabel = { off: 'quran.trOff', en: 'quran.trEn', ur: 'quran.trUr', both: 'quran.trBoth' };
+  const trText = (o) => NATIVE[o] || t({ off: 'quran.trOff', en: 'quran.trEn', ur: 'quran.trUr', both: 'quran.trBoth' }[o]);
   const scale = state.size || 1;
   const data = useMemo(() => ar.map((text, i) => ({ a: i + 1, text })), [ar]);
   const lastSaved = useRef(0);
@@ -166,7 +170,7 @@ function Reader({ surah, startAyah, state, update, lang, theme, listRef, selecte
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Pressable ref={trBtn} onPress={openMenu} accessibilityRole="button" accessibilityLabel={t('quran.trPick')}
             style={[styles.pill, { borderColor: mode !== 'off' ? theme.brass : theme.line }, mode !== 'off' && { backgroundColor: theme.brassSoft }]}>
-            <Text style={{ color: theme.fg, fontFamily: FONTS.ui, fontSize: 15 }}>{t(trLabel[mode])} ▾</Text>
+            <Text style={{ color: theme.fg, fontFamily: FONTS.ui, fontSize: 15 }}>{trText(mode)} ▾</Text>
           </Pressable>
           <Pressable onPress={cycleSize} accessibilityLabel={t('quran.textSize')} style={[styles.pill, { borderColor: theme.line }]}>
             <Text style={{ color: theme.fg, fontFamily: FONTS.ui, fontSize: 15 }}>A{scale > 1 ? '+' : scale < 1 ? '−' : ''}</Text>
@@ -180,13 +184,14 @@ function Reader({ surah, startAyah, state, update, lang, theme, listRef, selecte
             {TR_OPTIONS.map((o) => (
               <Pressable key={o} onPress={() => { update({ tr: o }); setMenu(null); }} accessibilityRole="menuitem" accessibilityState={{ selected: mode === o }}
                 style={({ pressed }) => [styles.menuRow, pressed && { opacity: 0.6 }]}>
-                <Text style={{ color: theme.fg, fontFamily: mode === o ? FONTS.uiBold : FONTS.ui, fontSize: 16 }}>{t(trLabel[o])}</Text>
+                <Text style={{ color: theme.fg, fontFamily: mode === o ? FONTS.uiBold : FONTS.ui, fontSize: 16 }}>{trText(o)}</Text>
                 {mode === o && <Text style={{ color: theme.brass, fontSize: 16 }}>✓</Text>}
               </Pressable>
             ))}
           </View>
         )}
       </Modal>
+      {shareAyah ? <VerseCard verse={{ s: surah, a: shareAyah }} trLang={mode} theme={theme} onClose={() => setShareAyah(null)} /> : null}
       <FlatList
         ref={listRef}
         data={data}
@@ -203,6 +208,7 @@ function Reader({ surah, startAyah, state, update, lang, theme, listRef, selecte
             <Text style={{ color: theme.muted, fontFamily: FONTS.ui, fontSize: 14 }}>
               {t(info.place === 'M' ? 'quran.makki' : 'quran.madani')} · {t('quran.verses', { n: info.verses })} · {t('quran.juz', { n: info.juz })}
             </Text>
+            <Text style={{ color: theme.muted, fontFamily: FONTS.ui, fontSize: 12.5, opacity: 0.8 }}>{t('quran.shareHint')}</Text>
             {hasBismillahHeader(surah) && <Text style={[styles.bismillah, { color: theme.brass }]}>{BISMILLAH}</Text>}
           </View>
         }
@@ -210,29 +216,33 @@ function Reader({ surah, startAyah, state, update, lang, theme, listRef, selecte
           const marked = isMarked(surah, item.a);
           const sel = selected === item.a;
           return (
-            <Pressable onPress={() => setSelected(sel ? null : item.a)} onLongPress={() => toggleMark(surah, item.a)}
+            <Pressable onPress={() => setSelected(sel ? null : item.a)} onLongPress={() => setShareAyah(item.a)} delayLongPress={350}
               style={[styles.ayah, { borderBottomColor: theme.line }, sel && { backgroundColor: theme.surface }]}>
               <Text style={[styles.ayahAr, { color: theme.fg, fontSize: 27 * scale, lineHeight: 52 * scale }]}>
                 {item.text} <Text style={{ color: theme.brass }}>﴿{arabicNumber(item.a)}﴾</Text>
               </Text>
-              {en ? (
-                <Text style={[styles.ayahTr, { color: theme.muted, fontSize: 15.5 * scale, lineHeight: 23 * scale }]}>
-                  {`${item.a}. `}{en[item.a - 1]}
+              {trs.map(({ l, text }) => (l === 'ur' ? (
+                <Text key={l} style={[styles.ayahTr, styles.ur, { color: theme.muted, fontSize: 16.5 * scale, lineHeight: 28 * scale }]}>
+                  {text[item.a - 1]}
                 </Text>
-              ) : null}
-              {ur ? (
-                <Text style={[styles.ayahTr, styles.ur, { color: theme.muted, fontSize: 16.5 * scale, lineHeight: 28 * scale }]}>
-                  {ur[item.a - 1]}
+              ) : (
+                <Text key={l} style={[styles.ayahTr, { color: theme.muted, fontSize: 15.5 * scale, lineHeight: (l === 'bn' ? 25 : 23) * scale }]}>
+                  {`${item.a}. `}{text[item.a - 1]}
                 </Text>
-              ) : null}
+              )))}
               {(sel || marked) && (
                 <View style={styles.ayahTools}>
                   <Text style={{ color: theme.muted, fontFamily: FONTS.ui, fontSize: 13 }}>{surah}:{item.a}</Text>
-                  <Pressable onPress={() => toggleMark(surah, item.a)} hitSlop={8}>
-                    <Text style={{ color: marked ? theme.brass : theme.fg, fontFamily: FONTS.uiBold, fontSize: 14 }}>
-                      {marked ? '★ ' + t('quran.bookmarked') : '☆ ' + t('quran.bookmark')}
-                    </Text>
-                  </Pressable>
+                  <View style={{ flexDirection: 'row', gap: 18 }}>
+                    <Pressable onPress={() => setShareAyah(item.a)} hitSlop={8} accessibilityRole="button">
+                      <Text style={{ color: theme.fg, fontFamily: FONTS.uiBold, fontSize: 14 }}>↗ {t('share.button')}</Text>
+                    </Pressable>
+                    <Pressable onPress={() => toggleMark(surah, item.a)} hitSlop={8}>
+                      <Text style={{ color: marked ? theme.brass : theme.fg, fontFamily: FONTS.uiBold, fontSize: 14 }}>
+                        {marked ? '★ ' + t('quran.bookmarked') : '☆ ' + t('quran.bookmark')}
+                      </Text>
+                    </Pressable>
+                  </View>
                 </View>
               )}
             </Pressable>
