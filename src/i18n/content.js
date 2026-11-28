@@ -1,6 +1,15 @@
 // Translations of the built-in content. English lives with the data in src/data.
-// dhikr.en / duas.en = the meaning shown under the Arabic (Urdu only; Arabic readers read the original).
+// dhikr.en / duas.en = the meaning shown under the Arabic in that language (Arabic readers read the original).
+import id from './content_id.js';
+import tr from './content_tr.js';
+import bn from './content_bn.js';
+import fr from './content_fr.js';
+
 export const CONTENT = {
+  id,
+  tr,
+  bn,
+  fr,
   ar: {
     sets: {
       salah: { name: 'أذكار بعد الصلاة', sub: 'بعد كل صلاة من الصلوات الخمس' },

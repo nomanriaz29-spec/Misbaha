@@ -72,7 +72,7 @@ func loadVerses(defaults: UserDefaults? = UserDefaults(suiteName: appGroup)) -> 
     if let v = l.title, !v.isEmpty { labels.title = v }
     if let v = l.open, !v.isEmpty { labels.open = v }
     labels.rtl = l.rtl ?? false
-    if let v = l.lang, ["en", "ar", "ur"].contains(v) { labels.lang = v }
+    if let v = l.lang, ["en", "ar", "ur", "id", "tr", "bn", "fr"].contains(v) { labels.lang = v }
     labels.hourly = l.every == "hour"
   }
   return VerseData(verses: verses, labels: labels)
@@ -247,7 +247,7 @@ struct VerseWidgetView: View {
             .foregroundStyle(vBrass).lineLimit(1).minimumScaleFactor(0.8)
           if let tr = v.translation {
             Text(tr)
-              .font(.system(size: 14, design: entry.labels.lang == "ur" ? .default : .serif))
+              .font(.system(size: 14, design: ["ur", "bn"].contains(entry.labels.lang) ? .default : .serif))
               .foregroundStyle(vFg).lineLimit(6).minimumScaleFactor(0.6)
               .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
           } else {
@@ -264,7 +264,7 @@ struct VerseWidgetView: View {
           if let tr = v.translation {
             Rectangle().fill(vRule).frame(height: 1)
             Text(tr)
-              .font(.system(size: 17, design: entry.labels.lang == "ur" ? .default : .serif))
+              .font(.system(size: 17, design: ["ur", "bn"].contains(entry.labels.lang) ? .default : .serif))
               .foregroundStyle(vFg.opacity(0.9)).lineSpacing(3)
               .lineLimit(9).minimumScaleFactor(0.7)
               .frame(maxWidth: .infinity, alignment: .leading)
@@ -279,7 +279,7 @@ struct VerseWidgetView: View {
             .foregroundStyle(vFg)
           if let tr = v.translation {
             Text(tr)
-              .font(.system(size: 13, design: entry.labels.lang == "ur" ? .default : .serif))
+              .font(.system(size: 13, design: ["ur", "bn"].contains(entry.labels.lang) ? .default : .serif))
               .foregroundStyle(vFg.opacity(0.85))
               .lineLimit(4).minimumScaleFactor(0.7)
               .frame(maxWidth: .infinity, alignment: .leading)
@@ -339,7 +339,7 @@ private struct LockVerse: View {
       .widgetAccentable()
       if let tr = verse.translation {
         Text(tr)
-          .font(.system(size: 13.5, weight: .regular, design: labels.lang == "ur" ? .default : .serif))
+          .font(.system(size: 13.5, weight: .regular, design: ["ur", "bn"].contains(labels.lang) ? .default : .serif))
           .lineLimit(3)
           .minimumScaleFactor(0.7)
           .frame(maxWidth: .infinity, alignment: .leading)

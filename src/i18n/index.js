@@ -2,10 +2,14 @@ import { I18nManager } from 'react-native';
 import en from './en';
 import ar from './ar';
 import ur from './ur';
+import id from './id';
+import tr from './tr';
+import bn from './bn';
+import fr from './fr';
 import { CONTENT } from './content';
 
-const TABLES = { en, ar, ur };
-export const LANGS = { system: null, en: 'English', ar: 'العربية', ur: 'اردو' };
+const TABLES = { en, ar, ur, id, tr, bn, fr };
+export const LANGS = { system: null, en: 'English', ar: 'العربية', ur: 'اردو', id: 'Bahasa Indonesia', tr: 'Türkçe', bn: 'বাংলা', fr: 'Français' };
 
 let lang = 'en';
 
@@ -18,7 +22,7 @@ export function deviceLang() {
   }
 }
 
-// setting: 'system' | 'en' | 'ar' | 'ur'
+// setting: 'system' | 'en' | 'ar' | 'ur' | 'id' | 'tr' | 'bn' | 'fr'
 export function applyLang(setting) {
   lang = setting && setting !== 'system' && TABLES[setting] ? setting : deviceLang();
   return lang;

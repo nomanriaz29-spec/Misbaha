@@ -34,7 +34,7 @@ struct WidgetLabels {
   var inPrefix = "in"
   var open = "Open the app to load prayer times."
   var rtl = false
-  var lang = "" // "ar", "ur" or "en": times and the countdown follow the app language
+  var lang = "" // app language code ("en", "ar", "ur", "id", "tr", "bn", "fr"): times and the countdown follow the app language
 }
 
 private struct Payload: Decodable {
@@ -76,7 +76,7 @@ func loadPrayers(defaults: UserDefaults? = UserDefaults(suiteName: appGroup)) ->
     if let v = l.inPrefix { labels.inPrefix = v }
     if let v = l.open, !v.isEmpty { labels.open = v }
     labels.rtl = l.rtl ?? false
-    if let v = l.lang, ["en", "ar", "ur"].contains(v) { labels.lang = v }
+    if let v = l.lang, ["en", "ar", "ur", "id", "tr", "bn", "fr"].contains(v) { labels.lang = v }
   }
 
   var list: [Prayer] = []

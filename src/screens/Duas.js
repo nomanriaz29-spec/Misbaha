@@ -3,8 +3,10 @@ import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import Sheet from '../components/Sheet';
 import { DUAS, DUA_CATS } from '../data/duas';
 import { duaField } from '../lib/recommend';
-import { t, c, getLang } from '../i18n';
+import { t, c, getLang, isRTL } from '../i18n';
 import { FONTS } from '../theme';
+
+const LATIN = ['en', 'id', 'tr', 'fr']; // languages that read the Latin transliteration
 
 // Duas menu: filter by what you need, tap a dua to read it, then open it in the counter.
 export default function Duas({ visible, onClose, onChoose, theme }) {
@@ -31,11 +33,11 @@ export default function Duas({ visible, onClose, onChoose, theme }) {
 
       {groups.map((g) => (
         <View key={g.id} style={{ gap: 8 }}>
-          <Text style={[styles.lbl, { color: theme.muted }]}>{lang === 'en' ? catName(g).toUpperCase() : catName(g)}</Text>
+          <Text style={[styles.lbl, { color: theme.muted }]}>{isRTL() || lang === 'bn' ? catName(g) : catName(g).toUpperCase()}</Text>
           <View style={[styles.list, { backgroundColor: theme.surface, borderColor: theme.line }]}>
             {g.items.map(([id, d], i) => {
               const isOpen = open === id;
-              const meaning = lang === 'en' ? d.en : lang === 'ur' ? c('duas', id, 'en') : null;
+              const meaning = lang === 'en' ? d.en : lang === 'ar' ? null : c('duas', id, 'en') || d.en;
               return (
                 <Pressable key={id} onPress={() => setOpen(isOpen ? null : id)}
                   style={[styles.row, { borderTopColor: theme.line, borderTopWidth: i ? 1 : 0 }, isOpen && { backgroundColor: theme.bg }]}>
@@ -47,7 +49,7 @@ export default function Duas({ visible, onClose, onChoose, theme }) {
                   {isOpen && (
                     <View style={{ gap: 10, marginTop: 8 }}>
                       <Text style={[styles.ar, { color: theme.fg }]}>{d.ar}</Text>
-                      {lang === 'en' && <Text style={[styles.trn, { color: theme.fg }]}>{d.tr}</Text>}
+                      {LATIN.includes(lang) && <Text style={[styles.trn, { color: theme.fg }]}>{d.tr}</Text>}
                       {meaning ? <Text style={[styles.s, { color: theme.fg, fontSize: 16, lineHeight: 24 }]}>{meaning}</Text> : null}
                       <View style={[styles.meta, { borderColor: theme.line }]}>
                         <Text style={[styles.s, { color: theme.muted }]}><Text style={{ fontFamily: FONTS.uiBold }}>{t('duas.when')} </Text>{duaField(id, 'when')}</Text>

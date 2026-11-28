@@ -67,7 +67,7 @@ func loadSalahState(defaults: UserDefaults? = UserDefaults(suiteName: appGroup),
       if let v = l.names, v.count == 5 { state.labels.names = v }
       if let v = l.streak, !v.isEmpty { state.labels.streak = v }
       state.labels.rtl = l.rtl ?? false
-      if let v = l.lang, ["en", "ar", "ur"].contains(v) { state.labels.lang = v }
+      if let v = l.lang, ["en", "ar", "ur", "id", "tr", "bn", "fr"].contains(v) { state.labels.lang = v }
     }
   }
   state.appToday = state.days[verseDayKey(now)] ?? [:]
