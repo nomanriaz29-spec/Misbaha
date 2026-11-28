@@ -43,7 +43,7 @@ export function toHijri(date = new Date(), adjust = 0) {
 
 export function formatHijri(h, lang = 'en') {
   const names = MONTHS[lang] || MONTHS.en;
-  return lang === 'en' ? `${h.d} ${names[h.m - 1]} ${h.y}` : `${h.d} ${names[h.m - 1]} ${h.y}هـ`;
+  return lang === 'ar' || lang === 'ur' ? `${h.d} ${names[h.m - 1]} ${h.y}هـ` : `${h.d} ${names[h.m - 1]} ${h.y}`;
 }
 
 export const isRamadan = (h) => h.m === 9;

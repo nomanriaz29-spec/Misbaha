@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import { getTimes, PRAYER_KEYS } from './prayer';
-import { t, getLang } from '../i18n';
+import { t, getLang, isRTL } from '../i18n';
 import { verseFor, slotStart } from './verseOfDay';
 import { refreshAndroidWidgets } from '../widgets/android';
 import { SALAH, mergeSalah, saveSalah, salahStats } from './salah';
@@ -44,7 +44,7 @@ export function updateWidget(settings) {
       next: t('widget.next'),
       inPrefix: t('widget.in'),
       open: t('widget.open'),
-      rtl: getLang() !== 'en',
+      rtl: isRTL(),
       lang: getLang(),
     };
     storage.set('prayers', JSON.stringify({ place: settings.location.name || '', updated: Math.floor(Date.now() / 1000), days, labels }));
@@ -74,7 +74,7 @@ export function updateVerseWidget(settings) {
       else at.setDate(at.getDate() + i);
       days.push({ t: Math.floor(at.getTime() / 1000), d: dayKey(at), ...verseFor(at, lang, every) });
     }
-    const labels = { title: t(every === 'hour' ? 'widget.verseHourTitle' : 'widget.verseTitle'), open: t('widget.verseOpen'), rtl: lang !== 'en', lang, every };
+    const labels = { title: t(every === 'hour' ? 'widget.verseHourTitle' : 'widget.verseTitle'), open: t('widget.verseOpen'), rtl: isRTL(lang), lang, every };
     new ExtensionStorage(APP_GROUP).set('verses', JSON.stringify({ days, labels }));
     ExtensionStorage.reloadWidget();
     lastVerseWrite = stamp;
@@ -104,7 +104,7 @@ export function syncSalahWidget(log) {
       if (result.log[k]) days[k] = result.log[k];
     }
     const st = salahStats(result.log, now);
-    const labels = { title: t('salah.title'), names: SALAH.map((k) => t('prayer.' + k)), streak: t('salah.streakShort'), rtl: getLang() !== 'en', lang: getLang() };
+    const labels = { title: t('salah.title'), names: SALAH.map((k) => t('prayer.' + k)), streak: t('salah.streakShort'), rtl: isRTL(), lang: getLang() };
     storage.set('salah', JSON.stringify({ days, streak: st.streak, labels }));
     ExtensionStorage.reloadWidget();
   } catch (e) {}

@@ -7,9 +7,9 @@ import { useKeepAwake } from 'expo-keep-awake';
 import BeadRing from '../components/BeadRing';
 import PocketMode from '../components/PocketMode';
 import { fmtTime, getTimes } from '../lib/prayer';
-import { itemFor, labelFor, recommend, setName, duaField, dhikrMeaning, dhikrName } from '../lib/recommend';
+import { itemFor, labelFor, recommend, setName, duaField, dhikrMeaning, dhikrName, nameMeaning } from '../lib/recommend';
 import { toHijri, formatHijri, isRamadan } from '../lib/hijri';
-import { t, getLang } from '../i18n';
+import { t, getLang, isRTL } from '../i18n';
 import { FONTS, FILL } from '../theme';
 import { setFinished } from '../lib/review';
 
@@ -97,19 +97,23 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
   }
 
   const T = k.target;
+  const allNames = k.type === 'set' && k.id === 'names'; // 99 one-tap steps: show progress through the whole list
+  const namesDone = allNames ? k.step + Math.min(k.c, 1) : 0;
   const n = T >= 3 && T <= 34 ? T : 33;
-  const shown = T > 0 && !k.extra ? Math.min(k.c, T) : k.c;
-  const filled = T >= 3 && T <= 34 ? Math.min(k.c, T)
+  const shown = allNames ? namesDone : T > 0 && !k.extra ? Math.min(k.c, T) : k.c;
+  const filled = allNames ? Math.round((namesDone / k.set.steps.length) * 33)
+    : T >= 3 && T <= 34 ? Math.min(k.c, T)
     : T > 0 && T < 3 ? (k.c >= T ? 33 : Math.round((k.c / T) * 33))
     : k.c === 0 ? 0 : ((k.c - 1) % 33) + 1;
-  const ofText = k.done ? t('counter.complete') : T > 0 ? (k.c >= T ? t('counter.extra', { n: k.c - T }) : t('counter.of', { n: T }))
+  const ofText = k.done ? t('counter.complete') : allNames ? t('counter.of', { n: k.set.steps.length })
+    : T > 0 ? (k.c >= T ? t('counter.extra', { n: k.c - T }) : t('counter.of', { n: T }))
     : k.c >= 33 ? t('counter.round', { n: Math.floor((k.c - 1) / 33) + 1 }) : t('counter.noTarget');
   const arText = k.item.ar || '';
   const long = arText.length > 38;
   const veryLong = arText.length > 110;
   const name = k.type === 'set' ? setName(k.id) : k.type === 'dua' ? duaField(k.id, 'title') : dhikrName(k.item);
-  const title = k.type === 'dua' ? duaField(k.id, 'title') : lang === 'en' || k.item.custom ? k.item.tr : null;
-  const meaning = k.type === 'dua' ? duaField(k.id, 'for') : k.item.custom ? k.item.en : dhikrMeaning(k.item.id);
+  const title = k.type === 'dua' ? duaField(k.id, 'title') : k.item.isName ? k.item.tr : !isRTL() || k.item.custom ? k.item.tr : null;
+  const meaning = k.type === 'dua' ? duaField(k.id, 'for') : k.item.custom ? k.item.en : k.item.isName ? nameMeaning(k.item.num) : dhikrMeaning(k.item.id);
   const recs = k.done ? recommend(progress.cur, settings) : [];
 
   return (
@@ -191,11 +195,11 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
                 </Text>
               ) : null}
             </View>
-            {k.type === 'set' && (
+            {k.type === 'set' && !allNames && (
               <View style={styles.steps}>
                 {k.set.steps.map(([id, cnt], i) => {
                   const step = itemFor(`one:${id}`).item;
-                  const short = lang === 'en' ? step.tr.split(',')[0].split(' ').slice(0, 2).join(' ') : dhikrName(step).split(' ').slice(0, 2).join(' ');
+                  const short = !isRTL() ? step.tr.split(',')[0].split(' ').slice(0, 2).join(' ') : dhikrName(step).split(' ').slice(0, 2).join(' ');
                   return (
                     <View key={i} style={[styles.stepPill, { borderColor: i === k.step ? theme.brass : i < k.step ? 'transparent' : theme.line },
                       i === k.step && { backgroundColor: theme.brassSoft }]}>

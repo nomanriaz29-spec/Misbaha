@@ -65,6 +65,6 @@ export function verseLabel(s, a, lang) {
 
 export function verseFor(date, lang, every = 'day') {
   const [s, a] = verseRefFor(date, every);
-  const tr = lang === 'ar' ? null : translation(s, lang === 'ur' ? 'ur' : 'en')[a - 1];
+  const tr = lang === 'ar' ? null : (translation(s, lang) || translation(s, 'en'))[a - 1];
   return { s, a, ar: arabic(s)[a - 1], tr, ref: verseLabel(s, a, lang) };
 }

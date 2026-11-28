@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import Sheet, { Group } from '../components/Sheet';
 import { DHIKR, SETS, ONES } from '../data/adhkar';
-import { setName, setSub, dhikrMeaning, dhikrName } from '../lib/recommend';
-import { t, getLang } from '../i18n';
+import { setName, setSub, dhikrMeaning, dhikrName, nameMeaning } from '../lib/recommend';
+import { NAMES, NAME_TARGET } from '../data/names';
+import { t, getLang, isRTL } from '../i18n';
 import { FONTS } from '../theme';
 
 export default function Library({ visible, onClose, onChoose, progress, custom, onAddCustom, onEditCustom, theme }) {
   const lang = getLang();
+  const [showNames, setShowNames] = useState(false);
   const Row = ({ k, first, children, onLongPress }) => (
     <Pressable
       onPress={() => onChoose(k)}
@@ -63,6 +65,45 @@ export default function Library({ visible, onClose, onChoose, progress, custom, 
         })}
       </Group>
 
+      <Group label={t('names.title')} theme={theme}>
+        {(() => {
+          const p = progress.prog['set:names'];
+          const started = p && (p.step || p.c);
+          return (
+            <Row k="set:names" first>
+              <View style={styles.line}>
+                <Text style={[styles.t, { color: theme.fg, flex: 1 }]}>{t('names.recite')}</Text>
+                <Text style={[styles.c, { color: started ? theme.brass : theme.muted }]}>{started ? `${p.step + 1} / ${NAMES.length}` : NAMES.length}</Text>
+              </View>
+              <Text style={[styles.s, { color: theme.muted }]}>{t('names.allSub')}</Text>
+            </Row>
+          );
+        })()}
+        <Pressable onPress={() => setShowNames(!showNames)} accessibilityRole="button" accessibilityState={{ expanded: showNames }}
+          style={[styles.row, { borderTopColor: theme.line, borderTopWidth: 1 }]}>
+          <Text style={[styles.t, { color: theme.brass }]}>{showNames ? t('names.hide') : t('names.show')} {showNames ? '▴' : '▾'}</Text>
+        </Pressable>
+        {showNames && NAMES.map(([ar, tr], i) => {
+          const key = 'name:' + (i + 1);
+          const c = progress.prog[key]?.c || 0;
+          const meaning = nameMeaning(i + 1);
+          return (
+            <Row key={key} k={key}>
+              <View style={styles.line}>
+                <Text style={[styles.num, { color: theme.brass }]}>{i + 1}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.t, { color: theme.fg }]}>{tr}</Text>
+                  {meaning ? <Text style={[styles.s, { color: theme.muted }]}>{meaning}</Text> : null}
+                </View>
+                <Text style={[styles.nameAr, { color: theme.fg }]}>{ar}</Text>
+              </View>
+              {c ? <Text style={[styles.c, { color: theme.brass }]}>{`${c} / ${NAME_TARGET}`}</Text> : null}
+            </Row>
+          );
+        })}
+        <Text style={[styles.s, styles.source, { color: theme.muted }]}>{t('names.source')}</Text>
+      </Group>
+
       <Group label={t('library.tasbeeh')} theme={theme}>
         {ONES.map((id, i) => {
           const d = DHIKR[id];
@@ -72,7 +113,7 @@ export default function Library({ visible, onClose, onChoose, progress, custom, 
             <Row key={id} k={'one:' + id} first={i === 0}>
               <Text style={[styles.ar, { color: theme.fg }]}>{d.ar}</Text>
               <View style={styles.line}>
-                <Text style={[styles.t, { color: theme.fg, flex: 1 }]}>{lang === 'en' ? d.tr : id === 'free' ? t('library.free') : ''}</Text>
+                <Text style={[styles.t, { color: theme.fg, flex: 1 }]}>{!isRTL() ? (id === 'free' && lang !== 'en' ? t('library.free') : d.tr) : id === 'free' ? t('library.free') : ''}</Text>
                 <Text style={[styles.c, { color: c ? theme.brass : theme.muted }]}>{countText(d.n, c)}</Text>
               </View>
               {meaning ? <Text style={[styles.s, { color: theme.muted }]}>{meaning}</Text> : null}
@@ -92,4 +133,7 @@ const styles = StyleSheet.create({
   c: { fontFamily: FONTS.ui, fontSize: 14, fontVariant: ['tabular-nums'] },
   s: { fontFamily: FONTS.ui, fontSize: 14, lineHeight: 20.5 },
   ar: { fontFamily: FONTS.ar, fontSize: 24, lineHeight: 38, textAlign: 'right', writingDirection: 'rtl' },
+  nameAr: { fontFamily: FONTS.ar, fontSize: 22, lineHeight: 36, writingDirection: 'rtl' },
+  num: { fontFamily: FONTS.ui, fontSize: 13, minWidth: 22, fontVariant: ['tabular-nums'] },
+  source: { paddingHorizontal: 14, paddingBottom: 12, fontSize: 12.5 },
 });

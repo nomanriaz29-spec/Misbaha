@@ -220,6 +220,12 @@ export default {
   'onb.turnOn': 'Turn on reminders',
   'onb.notNow': 'Not now',
 
+  'names.title': 'The 99 Names of Allah',
+  'names.recite': 'Recite all 99 Names',
+  'names.allSub': 'All 99 in order, one tap each',
+  'names.show': 'Show the 99 Names',
+  'names.hide': 'Hide the list',
+  'names.source': 'Tap a name to repeat it 33 times. Order as narrated in Tirmidhi 3507.',
   'quran.title': 'Quran',
   'quran.surahs': 'Surahs',
   'quran.search': 'Search by name or number',
@@ -243,7 +249,7 @@ export default {
   'quran.trPick': 'Choose translation',
   'quran.textSize': 'Text size',
   'quran.nextSurah': 'Next: {name} ›',
-  'quran.credit': 'Arabic text: Tanzil Project (tanzil.net). English: Pickthall. Urdu: Fateh Muhammad Jalandhry.',
+  'quran.credit': 'Arabic text: Tanzil Project (tanzil.net). English: Pickthall. Urdu: Fateh Muhammad Jalandhry. Indonesian: Ministry of Religious Affairs. Turkish: Diyanet İşleri. Bengali: Muhiuddin Khan. French: Muhammad Hamidullah.',
 
   'n.timeFor': 'Time for {name}',
   'n.timeBody': "It's {name} time in {place}.",
