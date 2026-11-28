@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, View, Text, Pressable, TextInput, FlatList, StyleSheet } from 'react-native';
+import { Modal, View, Text, Pressable, TextInput, FlatList, StyleSheet, useWindowDimensions, I18nManager } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { surahInfo, arabic, translation, arabicNumber, BISMILLAH, hasBismillahHeader, loadQuranState, saveQuranState } from '../lib/quran';
+import { surahInfo, arabic, translation, arabicNumber, BISMILLAH, hasBismillahHeader, loadQuranState, saveQuranState, TR_OPTIONS } from '../lib/quran';
 import { t, getLang } from '../i18n';
 import { FONTS } from '../theme';
 
@@ -18,7 +18,7 @@ export default function Quran({ visible, onClose, openSurah, theme }) {
   const listRef = useRef(null);
   const startAyah = useRef(1);
 
-  useEffect(() => { if (visible && !state) loadQuranState().then(setState); }, [visible]);
+  useEffect(() => { if (visible && !state) loadQuranState(lang).then(setState); }, [visible]);
   // openSurah: a surah number, or { s, a } to open at a verse (from the verse-of-the-day widget).
   useEffect(() => {
     if (!visible || !openSurah) return;
@@ -127,10 +127,16 @@ export default function Quran({ visible, onClose, openSurah, theme }) {
 }
 
 function Reader({ surah, startAyah, state, update, lang, theme, listRef, selected, setSelected, isMarked, toggleMark, onBack, onNext }) {
+  const { width: winW } = useWindowDimensions();
   const info = surahInfo(surah);
   const ar = useMemo(() => arabic(surah), [surah]);
-  const tr = useMemo(() => (state.showTr ? translation(surah, lang) : null), [surah, lang, state.showTr]);
-  const hasTr = lang !== 'ar';
+  const mode = state.tr || 'off';
+  const en = useMemo(() => (mode === 'en' || mode === 'both' ? translation(surah, 'en') : null), [surah, mode]);
+  const ur = useMemo(() => (mode === 'ur' || mode === 'both' ? translation(surah, 'ur') : null), [surah, mode]);
+  const [menu, setMenu] = useState(null); // { y, right } of the open dropdown, placed under its button ('right' is mirrored in RTL layouts)
+  const trBtn = useRef(null);
+  const openMenu = () => trBtn.current?.measureInWindow((x, y, w, h) => setMenu({ y: y + h + 6, right: Math.max(8, I18nManager.isRTL ? x : winW - x - w) }));
+  const trLabel = { off: 'quran.trOff', en: 'quran.trEn', ur: 'quran.trUr', both: 'quran.trBoth' };
   const scale = state.size || 1;
   const data = useMemo(() => ar.map((text, i) => ({ a: i + 1, text })), [ar]);
   const lastSaved = useRef(0);
@@ -158,16 +164,29 @@ function Reader({ surah, startAyah, state, update, lang, theme, listRef, selecte
           <Text style={{ color: theme.fg, fontFamily: FONTS.ui, fontSize: 15 }}>‹ {t('quran.surahs')}</Text>
         </Pressable>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          {hasTr && (
-            <Pressable onPress={() => update({ showTr: !state.showTr })} style={[styles.pill, { borderColor: state.showTr ? theme.brass : theme.line }, state.showTr && { backgroundColor: theme.brassSoft }]}>
-              <Text style={{ color: theme.fg, fontFamily: FONTS.ui, fontSize: 15 }}>{t('quran.translation')}</Text>
-            </Pressable>
-          )}
+          <Pressable ref={trBtn} onPress={openMenu} accessibilityRole="button" accessibilityLabel={t('quran.trPick')}
+            style={[styles.pill, { borderColor: mode !== 'off' ? theme.brass : theme.line }, mode !== 'off' && { backgroundColor: theme.brassSoft }]}>
+            <Text style={{ color: theme.fg, fontFamily: FONTS.ui, fontSize: 15 }}>{t(trLabel[mode])} ▾</Text>
+          </Pressable>
           <Pressable onPress={cycleSize} accessibilityLabel={t('quran.textSize')} style={[styles.pill, { borderColor: theme.line }]}>
             <Text style={{ color: theme.fg, fontFamily: FONTS.ui, fontSize: 15 }}>A{scale > 1 ? '+' : scale < 1 ? '−' : ''}</Text>
           </Pressable>
         </View>
       </View>
+      <Modal visible={!!menu} transparent animationType="fade" onRequestClose={() => setMenu(null)}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenu(null)} accessibilityLabel={t('quran.trPick')} />
+        {menu && (
+          <View style={[styles.menu, { top: menu.y, right: menu.right, backgroundColor: theme.surface, borderColor: theme.line }]}>
+            {TR_OPTIONS.map((o) => (
+              <Pressable key={o} onPress={() => { update({ tr: o }); setMenu(null); }} accessibilityRole="menuitem" accessibilityState={{ selected: mode === o }}
+                style={({ pressed }) => [styles.menuRow, pressed && { opacity: 0.6 }]}>
+                <Text style={{ color: theme.fg, fontFamily: mode === o ? FONTS.uiBold : FONTS.ui, fontSize: 16 }}>{t(trLabel[o])}</Text>
+                {mode === o && <Text style={{ color: theme.brass, fontSize: 16 }}>✓</Text>}
+              </Pressable>
+            ))}
+          </View>
+        )}
+      </Modal>
       <FlatList
         ref={listRef}
         data={data}
@@ -196,9 +215,14 @@ function Reader({ surah, startAyah, state, update, lang, theme, listRef, selecte
               <Text style={[styles.ayahAr, { color: theme.fg, fontSize: 27 * scale, lineHeight: 52 * scale }]}>
                 {item.text} <Text style={{ color: theme.brass }}>﴿{arabicNumber(item.a)}﴾</Text>
               </Text>
-              {tr ? (
-                <Text style={[styles.ayahTr, { color: theme.muted, fontSize: 15.5 * scale, lineHeight: 23 * scale }, lang === 'ur' && styles.ur]}>
-                  {lang === 'ur' ? '' : `${item.a}. `}{tr[item.a - 1]}
+              {en ? (
+                <Text style={[styles.ayahTr, { color: theme.muted, fontSize: 15.5 * scale, lineHeight: 23 * scale }]}>
+                  {`${item.a}. `}{en[item.a - 1]}
+                </Text>
+              ) : null}
+              {ur ? (
+                <Text style={[styles.ayahTr, styles.ur, { color: theme.muted, fontSize: 16.5 * scale, lineHeight: 28 * scale }]}>
+                  {ur[item.a - 1]}
                 </Text>
               ) : null}
               {(sel || marked) && (
@@ -259,4 +283,6 @@ const styles = StyleSheet.create({
   ur: { textAlign: 'right', writingDirection: 'rtl', fontFamily: undefined },
   ayahTools: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   next: { paddingVertical: 12, paddingHorizontal: 20, borderRadius: 999 },
+  menu: { position: 'absolute', minWidth: 200, borderWidth: 1, borderRadius: 14, paddingVertical: 6, zIndex: 10, elevation: 8, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } },
+  menuRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16, paddingVertical: 11, paddingHorizontal: 16 },
 });

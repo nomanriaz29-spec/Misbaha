@@ -22,21 +22,28 @@ export const BISMILLAH = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ �
 export const hasBismillahHeader = (s) => s !== 1 && s !== 9;
 
 const KEY = 'ratb.quran';
-const DEFAULT = { last: null, marks: [], showTr: true, size: 1 };
+export const TR_OPTIONS = ['off', 'en', 'ur', 'both'];
+// Which translation to show under each verse. Older saves only had showTr (on/off, following the app language).
+export function pickTr(saved, appLang) {
+  if (TR_OPTIONS.includes(saved.tr)) return saved.tr;
+  if (saved.showTr === false) return 'off';
+  return appLang === 'ur' ? 'ur' : appLang === 'en' ? 'en' : 'off';
+}
+const DEFAULT = { last: null, marks: [], tr: null, size: 1 };
 const validRef = (r) => r && Number.isInteger(r.s) && r.s >= 1 && r.s <= 114 && Number.isInteger(r.a) && r.a >= 1 && r.a <= 286;
 
-export async function loadQuranState() {
+export async function loadQuranState(appLang = 'en') {
   try {
     const raw = await AsyncStorage.getItem(KEY);
     const s = raw ? JSON.parse(raw) : {};
     return {
       last: validRef(s.last) ? { s: s.last.s, a: s.last.a } : null,
       marks: Array.isArray(s.marks) ? s.marks.filter(validRef).slice(0, 200).map((m) => ({ s: m.s, a: m.a })) : [],
-      showTr: s.showTr !== false,
+      tr: pickTr(s, appLang),
       size: [0.85, 1, 1.2, 1.4].includes(s.size) ? s.size : 1,
     };
   } catch (e) {
-    return { ...DEFAULT };
+    return { ...DEFAULT, tr: pickTr({}, appLang) };
   }
 }
 export async function saveQuranState(state) {
