@@ -34,12 +34,19 @@ private struct Countdown: View {
 
 private struct BeadMark: View {
   var size: CGFloat = 18
+  private func angle(_ i: Int) -> CGFloat {
+    let deg: CGFloat = -90 + (360 / 16.6) * (1.3 + CGFloat(i))
+    return deg * .pi / 180
+  }
+
   var body: some View {
+    let r: CGFloat = size * 0.4
+    let d: CGFloat = size * 0.13
     ZStack {
       ForEach(0..<15, id: \.self) { i in
-        let a = (-90 + 360 / 16.6 * (1.3 + Double(i))) * .pi / 180
-        Circle().fill(lBrass).frame(width: size * 0.13, height: size * 0.13)
-          .offset(x: size * 0.4 * cos(a), y: size * 0.4 * sin(a))
+        let a = angle(i)
+        Circle().fill(lBrass).frame(width: d, height: d)
+          .offset(x: r * cos(a), y: r * sin(a))
       }
       Capsule().fill(lBrass).frame(width: size * 0.09, height: size * 0.22).offset(y: -size * 0.42)
     }

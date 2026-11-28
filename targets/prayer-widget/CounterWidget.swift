@@ -145,22 +145,44 @@ private struct BeadArc: View {
   let size: CGFloat
   let color: Color
 
+  // One bead per count for small targets (3...34); otherwise 33 beads showing the share done.
+  private var beads: Int { (3...34).contains(target) ? target : 33 }
+
+  private var filled: Int {
+    if (3...34).contains(target) { return min(count, target) }
+    if target > 0 {
+      let share: Double = Double(min(count, target)) / Double(target)
+      return Int((share * 33).rounded())
+    }
+    return count == 0 ? 0 : (count - 1) % 33 + 1
+  }
+
+  private var radius: CGFloat { size / 2 - size * 0.06 }
+
+  private var beadRadius: CGFloat {
+    let gap: CGFloat = (2 * CGFloat.pi * radius) / CGFloat(beads + 2)
+    return max(2.2, min(4.2, gap * 0.34))
+  }
+
+  private func angle(_ i: Int) -> CGFloat {
+    let step: CGFloat = 360 / CGFloat(beads + 2)
+    let deg: CGFloat = -90 + step * (1.5 + CGFloat(i))
+    return deg * .pi / 180
+  }
+
   var body: some View {
-    let n = target >= 3 && target <= 34 ? target : 33
-    let filled = target >= 3 && target <= 34 ? min(count, target)
-      : target > 0 ? Int((Double(min(count, target)) / Double(target) * 33).rounded())
-      : (count == 0 ? 0 : (count - 1) % 33 + 1)
-    let r = size / 2 - size * 0.06
-    let bead = max(2.2, min(4.2, (2 * .pi * r) / Double(n + 2) * 0.34))
+    let r = radius
+    let b = beadRadius
+    let on = filled
     ZStack {
-      ForEach(0..<n, id: \.self) { i in
-        let a = (-90 + 360 / Double(n + 2) * (1.5 + Double(i))) * .pi / 180
+      ForEach(0..<beads, id: \.self) { i in
+        let a = angle(i)
         Circle()
-          .fill(i < filled ? color : cBead)
-          .frame(width: bead * 2, height: bead * 2)
+          .fill(i < on ? color : cBead)
+          .frame(width: b * 2, height: b * 2)
           .offset(x: r * cos(a), y: r * sin(a))
       }
-      Capsule().fill(color).frame(width: bead * 1.3, height: bead * 3.2).offset(y: -r)
+      Capsule().fill(color).frame(width: b * 1.3, height: b * 3.2).offset(y: -r)
     }
     .frame(width: size, height: size)
   }
