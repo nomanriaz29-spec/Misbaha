@@ -37,6 +37,8 @@ import Mosque from './src/screens/Mosque';
 import Qada from './src/screens/Qada';
 import { loadQada, saveQada } from './src/lib/qada';
 import { markFirstUse } from './src/lib/review';
+import { checkStoreUpdate, remindLater, openStore, fetchOtaUpdate, applyOtaUpdate } from './src/lib/appUpdate';
+import { StoreUpdateCard, OtaReadyBar } from './src/components/UpdatePrompt';
 import { findTimetable } from './src/lib/timetable';
 import { jamaatTimes } from './src/lib/mosque';
 
@@ -56,6 +58,16 @@ export default function App() {
   const [fontsLoaded] = useFonts({ Amiri_400Regular, Fraunces_300Light, Fraunces_500Medium, Figtree_400Regular, Figtree_600SemiBold });
   const [settings, setSettings] = useState(null);
   const [progress, setProgressState] = useState(null);
+  const [storeUpdate, setStoreUpdate] = useState(null); // { latest, force, notes } when a newer version is in the store
+  const [otaReady, setOtaReady] = useState(false); // a downloaded fix is waiting for a restart
+  const lastUpdateCheck = useRef(0);
+  const checkUpdates = useCallback(async () => {
+    if (Date.now() - lastUpdateCheck.current < 6 * 3600000) return; // at most every 6 hours
+    lastUpdateCheck.current = Date.now();
+    if (await fetchOtaUpdate()) setOtaReady(true);
+    const info = await checkStoreUpdate();
+    if (info) setStoreUpdate(info);
+  }, []);
   const [history, setHistory] = useState(null);
   const [salah, setSalah] = useState(null); // prayer tracker
   const [custom, setCustom] = useState(null);
@@ -96,6 +108,7 @@ export default function App() {
       const taps = takeCounterTaps();
       if (taps) setTimeout(() => setProgress((cur) => applyTaps(cur, taps)), 0);
       syncLiveActivity(s);
+      if (s.onboarded) setTimeout(checkUpdates, 4000); // after the app has settled
     })();
   }, []);
 
@@ -160,6 +173,7 @@ export default function App() {
       const taps = takeCounterTaps(); // counted on the widget while the app was closed
       if (taps) setProgress((cur) => applyTaps(cur, taps));
       syncLiveActivity(settingsRef.current);
+      if (settingsRef.current?.onboarded) checkUpdates();
       // prayers ticked on a widget or from a notification while the app was closed
       const fresh = await loadSalah();
       const synced = syncSalahWidget(fresh);
@@ -359,6 +373,10 @@ export default function App() {
         onToggleSalah={toggleSalah}
         theme={theme}
       />
+      <OtaReadyBar visible={otaReady && !storeUpdate && !sheet} onRestart={applyOtaUpdate} theme={theme} />
+      <StoreUpdateCard info={storeUpdate} theme={theme}
+        onUpdate={() => { openStore(); if (!storeUpdate.force) setStoreUpdate(null); }}
+        onLater={() => { remindLater(storeUpdate.latest); setStoreUpdate(null); }} />
     </SafeAreaProvider>
   );
 }

@@ -372,6 +372,13 @@ export default {
   'jamaatCard.setSub': 'Waktu jamaahnya di sini, dan pengingat sebelum jamaah',
   'jamaatCard.hide': 'Sembunyikan',
   'jamaatCard.swipeHint': 'Geser ke atas untuk menyembunyikan hingga jamaah berikutnya',
+  'update.title': 'Versi baru Ratb sudah hadir',
+  'update.body': 'Versi {v} tersedia di toko dengan perbaikan dan fitur baru. Perbarui untuk mendapatkannya.',
+  'update.bodyForce': 'Versi {v} memperbaiki masalah penting. Perbarui agar tetap bisa memakai Ratb.',
+  'update.now': 'Perbarui sekarang',
+  'update.later': 'Nanti',
+  'update.ready': 'Pembaruan siap',
+  'update.restart': 'Mulai ulang',
 
   'onb.mosqueTitle': 'Apakah Anda salat di masjid?',
   'onb.mosqueBody': 'Setiap masjid punya waktu jamaah sendiri. Pilih masjid Anda dan Ratb menampilkannya bersama waktu azan serta mengingatkan sebelum jamaah.',

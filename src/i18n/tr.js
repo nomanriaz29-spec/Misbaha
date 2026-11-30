@@ -372,6 +372,13 @@ export default {
   'jamaatCard.setSub': 'Cemaat vakitleri burada ve cemaatten önce hatırlatma',
   'jamaatCard.hide': 'Gizle',
   'jamaatCard.swipeHint': 'Sonraki cemaate kadar gizlemek için yukarı kaydırın',
+  'update.title': 'Ratb’ın yeni sürümü çıktı',
+  'update.body': '{v} sürümü düzeltmeler ve yeni özelliklerle mağazada. Bunları almak için güncelleyin.',
+  'update.bodyForce': '{v} sürümü önemli sorunları düzeltiyor. Ratb’ı kullanmaya devam etmek için lütfen güncelleyin.',
+  'update.now': 'Şimdi güncelle',
+  'update.later': 'Sonra',
+  'update.ready': 'Güncelleme hazır',
+  'update.restart': 'Yeniden başlat',
 
   'onb.mosqueTitle': 'Camide namaz kılıyor musunuz?',
   'onb.mosqueBody': 'Her caminin kendi cemaat vakitleri vardır. Camiinizi seçin; Ratb bunları ezan vakitleriyle gösterir ve cemaatten önce hatırlatır.',

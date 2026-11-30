@@ -377,6 +377,13 @@ export default {
   'jamaatCard.setSub': 'Ses horaires de jama‘a ici, et un rappel avant la jama‘a',
   'jamaatCard.hide': 'Masquer',
   'jamaatCard.swipeHint': 'Balayez vers le haut pour masquer jusqu’à la prochaine jama‘a',
+  'update.title': 'Une nouvelle version de Ratb est disponible',
+  'update.body': 'La version {v} est sur le store avec des corrections et des nouveautés. Mettez à jour pour en profiter.',
+  'update.bodyForce': 'La version {v} corrige des problèmes importants. Mettez à jour pour continuer à utiliser Ratb.',
+  'update.now': 'Mettre à jour',
+  'update.later': 'Plus tard',
+  'update.ready': 'Une mise à jour est prête',
+  'update.restart': 'Redémarrer',
 
   'onb.mosqueTitle': 'Priez-vous à la mosquée ?',
   'onb.mosqueBody': 'Chaque mosquée a ses propres horaires de jama‘a. Choisissez la vôtre et Ratb les affiche avec les heures d’adhan et vous le rappelle avant la jama‘a.',

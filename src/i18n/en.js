@@ -379,6 +379,13 @@ export default {
   'jamaatCard.setSub': 'Its jamaat times here, and a reminder before jamaat',
   'jamaatCard.hide': 'Hide',
   'jamaatCard.swipeHint': 'Swipe up to hide until the next jamaat',
+  'update.title': 'A new version of Ratb is here',
+  'update.body': 'Version {v} is ready in the store with fixes and new features. Update to get them.',
+  'update.bodyForce': 'Version {v} fixes important problems. Please update to keep using Ratb.',
+  'update.now': 'Update now',
+  'update.later': 'Later',
+  'update.ready': 'An update is ready',
+  'update.restart': 'Restart',
 
   'onb.mosqueTitle': 'Do you pray at a mosque?',
   'onb.mosqueBody': 'Every mosque keeps its own jamaat times. Choose yours and Ratb shows them with the azan times and reminds you before jamaat.',
