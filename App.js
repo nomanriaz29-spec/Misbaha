@@ -37,6 +37,8 @@ import { loadQada, saveQada } from './src/lib/qada';
 import { findTimetable } from './src/lib/timetable';
 import { jamaatTimes } from './src/lib/mosque';
 
+const JAMAAT_WINDOW = 90 * 60000; // show the jamaat card from 90 minutes before
+
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // Restart the JS app so a right-to-left / left-to-right switch takes effect.
@@ -265,6 +267,9 @@ export default function App() {
     }
     if (at) jamaat = { prayer: t(k === 'dhuhr' && friday ? 'jamaat.jumuah' : 'prayer.' + k), at, mosque: settings.mosque.name };
   }
+  // The card shows only in the 90 minutes before a jamaat (and a minute after), and can be swiped away until the next one.
+  if (jamaat && (jamaat.at.getTime() - now > JAMAAT_WINDOW || settings.jamaatHidden === jamaat.at.getTime())) jamaat = null;
+  const hideJamaat = () => { if (jamaat) update({ jamaatHidden: jamaat.at.getTime() }); };
   const choose = (key) => { if (!isOpenableKey(key)) return; setProgress((cur) => ({ ...cur, cur: key })); setSheet(null); };
 
   return (
@@ -278,6 +283,7 @@ export default function App() {
         next={next}
         jamaat={jamaat}
         onOpenMosque={() => openMosque(null)}
+        onHideJamaat={hideJamaat}
         onOpenLibrary={() => setSheet('lib')}
         onChoose={choose}
         onOpenDuas={() => setSheet('duas')}

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, useWindowDimensions, Animated } from 'react-native';
+import { View, Text, Pressable, StyleSheet, useWindowDimensions, Animated, PanResponder } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, Circle } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
@@ -27,10 +27,25 @@ const until = (ms) => {
   return m >= 60 ? t('time.hm', { h: Math.floor(m / 60), m: m % 60 }) : t('time.m', { m });
 };
 
-export default function Counter({ theme, progress, setProgress, settings, next, jamaat, onOpenMosque, onChoose, onOpenLibrary, onOpenDuas, onOpenSchedule, onOpenQibla, onOpenHistory, onOpenQuran }) {
+export default function Counter({ theme, progress, setProgress, settings, next, jamaat, onOpenMosque, onHideJamaat, onChoose, onOpenLibrary, onOpenDuas, onOpenSchedule, onOpenQibla, onOpenHistory, onOpenQuran }) {
   useKeepAwake();
   const { width, height } = useWindowDimensions();
-  const ringSize = Math.min(width * 0.74, 290, height * 0.32);
+  const baseRing = Math.min(width * 0.74, 290, height * 0.32);
+  // Everything in the middle must fit between the cards at the top and the tab bar:
+  // measure the space and the text around the ring, and shrink the ring when a long dhikr needs room.
+  const [stageH, setStageH] = useState(0);
+  const [restH, setRestH] = useState(0); // height of everything in the middle except the ring
+  const ringSize = stageH && restH ? Math.max(120, Math.min(baseRing, stageH - restH - 8)) : baseRing;
+  const tight = stageH && restH && stageH - restH - 8 < 150; // still no room: drop the meaning line
+  // Jamaat card: swipe it up (or tap ×) to hide it until the next jamaat.
+  const jamaatY = useRef(new Animated.Value(0)).current;
+  const hideJamaat = () => Animated.timing(jamaatY, { toValue: -120, duration: 180, useNativeDriver: true }).start(() => { onHideJamaat && onHideJamaat(); jamaatY.setValue(0); });
+  const jamaatPan = useRef(PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dy) > 8 && Math.abs(g.dy) > Math.abs(g.dx),
+    onPanResponderMove: (_, g) => jamaatY.setValue(Math.min(0, g.dy)),
+    onPanResponderRelease: (_, g) => (g.dy < -30 || g.vy < -0.5 ? hideJamaat() : Animated.spring(jamaatY, { toValue: 0, useNativeDriver: true }).start()),
+    onPanResponderTerminate: () => Animated.spring(jamaatY, { toValue: 0, useNativeDriver: true }).start(),
+  })).current;
   const k = currentOf(progress);
   const lock = useRef(false);
   const scale = useRef(new Animated.Value(1)).current;
@@ -137,16 +152,24 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
       </View>
 
       {jamaat ? (
-        <Pressable onPress={onOpenMosque} accessibilityRole="button" style={({ pressed }) => [styles.jamaat, { backgroundColor: theme.surface, borderColor: theme.line }, pressed && { opacity: 0.6 }]}>
-          <Text style={{ fontSize: 18 }}>🕌</Text>
-          <View style={{ flex: 1 }}>
-            <Text numberOfLines={1} style={[styles.jamaatT, { color: theme.fg }]}>
-              {t('jamaatCard.next', { prayer: jamaat.prayer, time: fmtTime(jamaat.at) })}
-              <Text style={{ color: theme.brass }}>{'  ' + (jamaat.at - now <= 60000 ? t('jamaatCard.now') : t('jamaatCard.in', { in: until(jamaat.at - now) }))}</Text>
-            </Text>
-            <Text numberOfLines={1} style={[styles.small, { color: theme.muted, fontSize: 13 }]}>{jamaat.mosque}</Text>
-          </View>
-        </Pressable>
+        <Animated.View {...jamaatPan.panHandlers} style={{ transform: [{ translateY: jamaatY }], opacity: jamaatY.interpolate({ inputRange: [-120, 0], outputRange: [0, 1] }) }}>
+          <Pressable onPress={onOpenMosque} accessibilityRole="button" accessibilityHint={t('jamaatCard.swipeHint')}
+            style={({ pressed }) => [styles.jamaat, { backgroundColor: theme.surface, borderColor: theme.line }, pressed && { opacity: 0.6 }]}>
+            <Text style={{ fontSize: 18 }}>🕌</Text>
+            <View style={{ flex: 1 }}>
+              <Text numberOfLines={1} style={[styles.jamaatT, { color: theme.fg }]}>
+                {t('jamaatCard.next', { prayer: jamaat.prayer, time: fmtTime(jamaat.at) })}
+                <Text style={{ color: theme.brass }}>{'  ' + (jamaat.at - now <= 60000 ? t('jamaatCard.now') : t('jamaatCard.in', { in: until(jamaat.at - now) }))}</Text>
+              </Text>
+              <Text numberOfLines={1} style={[styles.small, { color: theme.muted, fontSize: 13 }]}>{jamaat.mosque}</Text>
+            </View>
+            {onHideJamaat ? (
+              <Pressable onPress={hideJamaat} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('jamaatCard.hide')} style={styles.jamaatX}>
+                <Text style={{ color: theme.muted, fontSize: 20, lineHeight: 22 }}>×</Text>
+              </Pressable>
+            ) : null}
+          </Pressable>
+        </Animated.View>
       ) : null}
 
       {ramadan && (
@@ -155,7 +178,9 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
         </View>
       )}
 
-      <Pressable style={styles.stage} onPressIn={inc} accessibilityRole="button" accessibilityLabel={k.done ? t('counter.doneA11y', { name }) : t('counter.countA11y', { name })}>
+      <Pressable style={styles.stage} onPressIn={inc} onLayout={(e) => setStageH(Math.round(e.nativeEvent.layout.height))}
+        accessibilityRole="button" accessibilityLabel={k.done ? t('counter.doneA11y', { name }) : t('counter.countA11y', { name })}>
+        <View style={styles.stageIn} onLayout={(e) => setRestH(Math.max(0, Math.round(e.nativeEvent.layout.height - ringSize)))}>
         {arText ? <Text style={[styles.ar, long && styles.arLong, veryLong && styles.arVeryLong, { color: theme.fg }]}>{arText}</Text> : null}
         <View style={{ width: ringSize, height: ringSize }}>
           <BeadRing size={ringSize} n={n} filled={filled} theme={theme} />
@@ -182,7 +207,7 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
           <>
             <View style={{ alignItems: 'center', gap: 3, maxWidth: 340 }}>
               {title ? <Text style={[styles.tr, { color: theme.fg }]} numberOfLines={3}>{title}</Text> : null}
-              {height > 680 && (meaning || k.item.ref) ? (
+              {height > 680 && !tight && (meaning || k.item.ref) ? (
                 <Text style={[styles.mean, { color: theme.muted }]} numberOfLines={3}>
                   {[meaning, k.item.ref].filter(Boolean).join(' · ')}
                 </Text>
@@ -213,6 +238,7 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
             </View>
           </>
         )}
+        </View>
       </Pressable>
 
       <View style={styles.bar}>
@@ -260,7 +286,9 @@ const styles = StyleSheet.create({
   jamaatT: { fontFamily: FONTS.uiBold, fontSize: 15 },
   ramadan: { marginTop: 10, paddingVertical: 9, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1 },
   ramadanTxt: { fontFamily: FONTS.uiBold, fontSize: 15, textAlign: 'center' },
-  stage: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  stage: { flex: 1, justifyContent: 'center', overflow: 'hidden' },
+  stageIn: { alignItems: 'center', gap: 12, paddingVertical: 6 },
+  jamaatX: { paddingHorizontal: 4, paddingVertical: 2 },
   ar: { fontFamily: FONTS.ar, fontSize: 42, lineHeight: 70, textAlign: 'center', writingDirection: 'rtl', maxWidth: 360 },
   arLong: { fontSize: 27, lineHeight: 44 },
   arVeryLong: { fontSize: 20.5, lineHeight: 32 },

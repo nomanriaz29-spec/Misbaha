@@ -354,6 +354,7 @@ export default {
   'jamaatCard.setTitle': 'Set your mosque',
   'jamaatCard.setSub': 'Its jamaat times here, and a reminder before jamaat',
   'jamaatCard.hide': 'Hide',
+  'jamaatCard.swipeHint': 'Swipe up to hide until the next jamaat',
 
   'onb.mosqueTitle': 'Do you pray at a mosque?',
   'onb.mosqueBody': 'Every mosque keeps its own jamaat times. Choose yours and Ratb shows them with the azan times and reminds you before jamaat.',
