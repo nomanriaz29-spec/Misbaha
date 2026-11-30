@@ -1,0 +1,30 @@
+name: Android native module check
+
+# Compiles the local Android Expo modules (modules/*/android) inside a generated Android project,
+# so Kotlin mistakes show up here instead of in an EAS build.
+on:
+  push:
+    paths:
+      - 'modules/**/android/**'
+      - '.github/workflows/android-module-check.yml'
+  workflow_dispatch:
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install --clean
+      - name: Compile ratb-keys
+        working-directory: android
+        run: ./gradlew :ratb-keys:compileReleaseKotlin --no-daemon --stacktrace

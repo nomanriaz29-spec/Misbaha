@@ -42,6 +42,7 @@ export default {
   'pocket.title': 'Cep modu · herhangi bir yere dokunun',
   'pocket.foot': 'Her sayımda bir titreşim, her 33’te daha uzun bir titreşim hissedin. Çıkmak için basılı tutun.',
   'pocket.a11y': 'Sayaç. Saymak için herhangi bir yere dokunun. Çıkmak için basılı tutun.',
+  'pocket.volume': 'Ses tuşları da sayar.',
 
   'nav.adhkar': 'Zikirler',
   'nav.duas': 'Dualar',

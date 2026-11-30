@@ -1,5 +1,6 @@
-import React, { useRef } from 'react';
-import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Modal, View, Text, Pressable, StyleSheet, Platform, BackHandler, StatusBar } from 'react-native';
+import { startVolumeCounting, hasVolumeCounting } from '../../modules/ratb-keys';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '../i18n';
 import { FONTS } from '../theme';
@@ -7,11 +8,24 @@ import { FONTS } from '../theme';
 // Count without looking: a black, full-screen tap area (saves battery on OLED screens).
 // Every tap gives a firm buzz, every 33 a double buzz, and the target a long pattern
 // (handled by the counter). Hold anywhere for 1.5 seconds, or tap Done, to leave.
+// On Android the volume buttons count too. That needs the app's own window, so there it is drawn
+// as a full-screen layer instead of a Modal (a Modal is a separate window that gets the key presses).
+const VOLUME = Platform.OS === 'android' && hasVolumeCounting();
+
 export default function PocketMode({ visible, onClose, onTap, count, target, name, done }) {
   const insets = useSafeAreaInsets();
   const held = useRef(false);
-  return (
-    <Modal visible={visible} animationType="fade" onRequestClose={onClose} statusBarTranslucent supportedOrientations={['portrait']}>
+  const tapRef = useRef(onTap);
+  tapRef.current = onTap;
+
+  useEffect(() => {
+    if (!visible || !VOLUME) return undefined;
+    const stop = startVolumeCounting(() => tapRef.current());
+    const back = BackHandler.addEventListener('hardwareBackPress', () => { onClose(); return true; });
+    return () => { stop(); back.remove(); };
+  }, [visible]);
+
+  const body = (
       <Pressable
         style={styles.wrap}
         onPressIn={() => { held.current = false; }}
@@ -33,14 +47,29 @@ export default function PocketMode({ visible, onClose, onTap, count, target, nam
             {done ? t('counter.complete') : target > 0 ? t('counter.of', { n: target }) : name}
           </Text>
         </View>
-        <Text style={[styles.foot, { paddingBottom: insets.bottom + 18 }]}>{t('pocket.foot')}</Text>
+        <Text style={[styles.foot, { paddingBottom: insets.bottom + 18 }]}>{t('pocket.foot')}{VOLUME ? ' ' + t('pocket.volume') : ''}</Text>
       </Pressable>
+  );
+
+  if (VOLUME) {
+    if (!visible) return null;
+    return (
+      <View style={styles.layer}>
+        <StatusBar hidden />
+        {body}
+      </View>
+    );
+  }
+  return (
+    <Modal visible={visible} animationType="fade" onRequestClose={onClose} statusBarTranslucent supportedOrientations={['portrait']}>
+      {body}
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: '#000' },
+  layer: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 100, elevation: 100, backgroundColor: '#000' },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20 },
   hint: { color: '#4A5654', fontFamily: FONTS.ui, fontSize: 14 },
   done: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: '#243634' },

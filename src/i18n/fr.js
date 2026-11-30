@@ -43,6 +43,7 @@ export default {
   'pocket.title': 'Mode poche · touchez n’importe où',
   'pocket.foot': 'Une vibration à chaque compte et une plus longue tous les 33. Appuyez longuement pour quitter.',
   'pocket.a11y': 'Compteur. Touchez n’importe où pour compter. Appuyez longuement pour quitter.',
+  'pocket.volume': 'Les boutons de volume comptent aussi.',
 
   'nav.adhkar': 'Adhkar',
   'nav.duas': 'Douas',

@@ -42,6 +42,7 @@ export default {
   'pocket.title': 'Mode saku · ketuk di mana saja',
   'pocket.foot': 'Rasakan getaran setiap hitungan dan getaran lebih panjang setiap 33. Tekan lama untuk keluar.',
   'pocket.a11y': 'Penghitung. Ketuk di mana saja untuk menghitung. Tekan lama untuk keluar.',
+  'pocket.volume': 'Tombol volume juga bisa menghitung.',
 
   'nav.adhkar': 'Zikir',
   'nav.duas': 'Doa',

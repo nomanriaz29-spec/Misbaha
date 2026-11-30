@@ -44,6 +44,7 @@ export default {
   'pocket.title': 'Pocket mode · tap anywhere',
   'pocket.foot': 'Feel a tap with each count and a longer buzz every 33. Press and hold to exit.',
   'pocket.a11y': 'Counter. Tap anywhere to count. Press and hold to exit.',
+  'pocket.volume': 'Volume buttons count too.',
 
   'nav.adhkar': 'Adhkar',
   'nav.duas': 'Duas',
