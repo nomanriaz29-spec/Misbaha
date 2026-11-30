@@ -376,6 +376,7 @@ export default {
   'jamaatCard.setTitle': 'Choisissez votre mosquée',
   'jamaatCard.setSub': 'Ses horaires de jama‘a ici, et un rappel avant la jama‘a',
   'jamaatCard.hide': 'Masquer',
+  'jamaatCard.swipeHint': 'Balayez vers le haut pour masquer jusqu’à la prochaine jama‘a',
 
   'onb.mosqueTitle': 'Priez-vous à la mosquée ?',
   'onb.mosqueBody': 'Chaque mosquée a ses propres horaires de jama‘a. Choisissez la vôtre et Ratb les affiche avec les heures d’adhan et vous le rappelle avant la jama‘a.',

@@ -371,6 +371,7 @@ export default {
   'jamaatCard.setTitle': 'Camiinizi ayarlayın',
   'jamaatCard.setSub': 'Cemaat vakitleri burada ve cemaatten önce hatırlatma',
   'jamaatCard.hide': 'Gizle',
+  'jamaatCard.swipeHint': 'Sonraki cemaate kadar gizlemek için yukarı kaydırın',
 
   'onb.mosqueTitle': 'Camide namaz kılıyor musunuz?',
   'onb.mosqueBody': 'Her caminin kendi cemaat vakitleri vardır. Camiinizi seçin; Ratb bunları ezan vakitleriyle gösterir ve cemaatten önce hatırlatır.',

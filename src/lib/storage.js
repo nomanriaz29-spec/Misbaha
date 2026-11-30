@@ -25,6 +25,7 @@ export const DEFAULT_SETTINGS = {
   ramadan: true, // suhoor reminders and iftar countdown in Ramadan
   verseEvery: 'day', // verse widget changes every 'day' or every 'hour'
   liveCountdown: false, // iPhone: countdown to the next prayer on the Lock Screen and in the Dynamic Island
+  jamaatHidden: null, // time (ms) of the jamaat whose card was swiped away
   mosqueHint: true, // show the "Set your mosque" card on the counter until set or hidden
   mosque: null, // { name, osm, lat, lng, jamaat: { fajr: { mode: 'after', min } | { mode: 'fixed', time } ... }, remind }
 };
@@ -84,6 +85,7 @@ function cleanSettings(s) {
     ramadan: s.ramadan !== false,
     verseEvery: s.verseEvery === 'hour' ? 'hour' : 'day',
     liveCountdown: s.liveCountdown === true,
+    jamaatHidden: Number.isFinite(s.jamaatHidden) ? s.jamaatHidden : null,
     mosqueHint: s.mosqueHint !== false,
     mosque: cleanMosque(s.mosque),
   };

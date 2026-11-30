@@ -371,6 +371,7 @@ export default {
   'jamaatCard.setTitle': 'Atur masjid Anda',
   'jamaatCard.setSub': 'Waktu jamaahnya di sini, dan pengingat sebelum jamaah',
   'jamaatCard.hide': 'Sembunyikan',
+  'jamaatCard.swipeHint': 'Geser ke atas untuk menyembunyikan hingga jamaah berikutnya',
 
   'onb.mosqueTitle': 'Apakah Anda salat di masjid?',
   'onb.mosqueBody': 'Setiap masjid punya waktu jamaah sendiri. Pilih masjid Anda dan Ratb menampilkannya bersama waktu azan serta mengingatkan sebelum jamaah.',

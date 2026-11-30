@@ -372,6 +372,7 @@ export default {
   'jamaatCard.setTitle': 'اختر مسجدك',
   'jamaatCard.setSub': 'مواعيد الإقامة هنا، وتذكير قبل الإقامة',
   'jamaatCard.hide': 'إخفاء',
+  'jamaatCard.swipeHint': 'اسحب للأعلى للإخفاء حتى الجماعة التالية',
 
   'onb.mosqueTitle': 'هل تصلي في المسجد؟',
   'onb.mosqueBody': 'لكل مسجد مواعيد إقامة خاصة به. اختر مسجدك وسيعرضها رطب مع مواقيت الأذان ويذكّرك قبل الإقامة.',
