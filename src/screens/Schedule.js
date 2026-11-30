@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Pressable, Switch, StyleSheet, ActivityIndicator, Linking, Platform } from 'react-native';
+import { View, Text, Pressable, Switch, StyleSheet, ActivityIndicator, Linking, Platform, Share } from 'react-native';
+import { openStore, CURRENT } from '../lib/appUpdate';
 import Sheet, { Group } from '../components/Sheet';
 import { getTimes, fmtTime, METHODS, PRAYERS, defaultsForCountry } from '../lib/prayer';
 import { detectLocation, CITIES } from '../lib/location';
@@ -40,7 +41,10 @@ export function buildPlan(settings, now = new Date()) {
   return items.sort((a, b) => a.at - b.at);
 }
 
-export default function Schedule({ visible, onClose, onStart, settings, update, notifOn, onEnableNotifs, onLanguage, salah, onToggleSalah, onOpenMosque, theme }) {
+// One component, two sheets: mode 'prayers' (today's times, ticks, today's reminders) and
+// mode 'settings' (mosque, location, calculation, alerts, reminders, calendar, widgets, language, help).
+export default function Schedule({ visible, onClose, onStart, settings, update, notifOn, onEnableNotifs, onLanguage, salah, onToggleSalah, onOpenMosque, onOpenSettings, onOpenGuide, onOpenHistory, mode = 'prayers', theme }) {
+  const S = mode === 'settings';
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [widgetMsg, setWidgetMsg] = useState('');
@@ -92,6 +96,15 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
   const Toggle = ({ value, onChange }) => (
     <Switch value={value} onValueChange={onChange} trackColor={{ true: theme.brass, false: theme.bead }} thumbColor="#fff" />
   );
+  const LinkRow = ({ first, label, sub, onPress }) => (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.row, { borderTopColor: theme.line, borderTopWidth: first ? 0 : 1 }, pressed && { opacity: 0.6 }]}>
+      <View style={{ flex: 1 }}>
+        <T>{label}</T>
+        {sub ? <T style={{ color: theme.muted, fontSize: 14 }}>{sub}</T> : null}
+      </View>
+      <T style={{ color: theme.muted, fontSize: 20 }}>›</T>
+    </Pressable>
+  );
   const Stepper = ({ value, onChange, min, max, format, label }) => (
     <View style={styles.stepper}>
       <Pressable onPress={() => onChange(Math.max(min, value - 1))} hitSlop={6} accessibilityLabel={label + ' −'} style={[styles.stepBtn, { borderColor: theme.line }]}>
@@ -107,8 +120,8 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
   const days = (v) => (v === 0 ? '0' : `${v > 0 ? '+' : ''}${t('unit.day', { n: v })}`);
 
   return (
-    <Sheet visible={visible} title={t('prayers.sheetTitle')} onClose={() => { setPicker(null); onClose(); }} theme={theme}>
-      <View style={{ gap: 8 }}>
+    <Sheet visible={visible} title={S ? t('settings.title') : t('prayers.sheetTitle')} onClose={() => { setPicker(null); onClose(); }} theme={theme}>
+      {!S && <View style={{ gap: 8 }}>
         <Text style={[styles.lbl, { color: theme.muted }]}>{t('prayers.timesIn', { place: settings.location?.name || '' })}</Text>
         <View style={[styles.grid, { backgroundColor: theme.surface, borderColor: theme.line }]}>
           {['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map((k) => {
@@ -136,9 +149,9 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
         </View>
         <Text style={{ color: theme.muted, fontSize: 14, fontFamily: FONTS.ui, textAlign: 'center' }}>{hijriToday}</Text>
         {salah ? <Text style={{ color: theme.muted, fontSize: 13, fontFamily: FONTS.ui, textAlign: 'center' }}>{t('salah.tapHint')}</Text> : null}
-      </View>
+      </View>}
 
-      {onOpenMosque ? (
+      {S && onOpenMosque ? (
         <Group label={t('mosque.title')} theme={theme}>
           <Row first>
             <View style={{ flex: 1 }}>
@@ -167,7 +180,7 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
         </Group>
       )}
 
-      <Group label={t('alert.title')} theme={theme}>
+      {S && <Group label={t('alert.title')} theme={theme}>
         <Row first>
           <View style={{ flex: 1 }}>
             <T>{t('alert.toggle')}</T>
@@ -175,15 +188,6 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
           </View>
           <Toggle value={alert.on} onChange={(v) => update({ alert: { ...alert, on: v } })} />
         </Row>
-        {Platform.OS === 'ios' && (
-          <Row>
-            <View style={{ flex: 1 }}>
-              <T>{t('live.toggle')}</T>
-              <T style={{ color: theme.muted, fontSize: 14 }}>{t('live.toggleSub')}</T>
-            </View>
-            <Toggle value={!!settings.liveCountdown} onChange={(v) => update({ liveCountdown: v })} />
-          </Row>
-        )}
         {alert.on && (
           <Row style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
             <T>{t('alert.sound')}</T>
@@ -215,9 +219,9 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
             <Btn label={t('common.openSettings')} onPress={() => Linking.openSettings()} />
           </Row>
         )}
-      </Group>
+      </Group>}
 
-      {notifOn ? (
+      {S && notifOn ? (
         <Group label={t('diag.title')} theme={theme}>
           <Row first style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
             <T style={{ fontSize: 15 }}>
@@ -238,7 +242,7 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
         </Group>
       ) : null}
 
-      <Group label={t('plan.title')} theme={theme}>
+      {!S && <Group label={t('plan.title')} theme={theme}>
         {plan.map((x, i) => {
           const past = x.at.getTime() <= now;
           return (
@@ -252,8 +256,19 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
             </Row>
           );
         })}
-      </Group>
+      </Group>}
 
+      {!S && onOpenSettings ? (
+        <Pressable onPress={onOpenSettings} accessibilityRole="button" style={[styles.more, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+          <View style={{ flex: 1 }}>
+            <T style={{ fontFamily: FONTS.uiBold }}>{t('settings.title')}</T>
+            <T style={{ color: theme.muted, fontSize: 14 }}>{t('prayers.moreSettings')}</T>
+          </View>
+          <T style={{ color: theme.brass, fontSize: 22 }}>›</T>
+        </Pressable>
+      ) : null}
+
+      {S && <>
       <Group label={t('calendar.title')} theme={theme}>
         <Row first>
           <View style={{ flex: 1 }}>
@@ -409,12 +424,38 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
         })}
       </Group>
 
+      {Platform.OS === 'ios' && (
+        <Group label={t('settings.lockScreen')} theme={theme}>
+          <Row first>
+            <View style={{ flex: 1 }}>
+              <T>{t('live.toggle')}</T>
+              <T style={{ color: theme.muted, fontSize: 14 }}>{t('live.toggleSub')}</T>
+            </View>
+            <Toggle value={!!settings.liveCountdown} onChange={(v) => update({ liveCountdown: v })} />
+          </Row>
+        </Group>
+      )}
+
+      <Group label={t('settings.help')} theme={theme}>
+        <LinkRow first label={t('settings.guide')} sub={t('settings.guideSub')} onPress={onOpenGuide} />
+        <LinkRow label={t('settings.history')} onPress={onOpenHistory} />
+        <LinkRow label={t('settings.rate')} onPress={openStore} />
+        <LinkRow label={t('settings.share')} onPress={() => Share.share({ message: t('settings.shareMsg', { url: SHARE_URL }) }).catch(() => {})} />
+        <LinkRow label={t('settings.privacy')} onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} />
+      </Group>
+
       <Text style={{ color: theme.muted, fontSize: 14, lineHeight: 20.5, fontFamily: FONTS.ui }}>{t('prayers.footer')}</Text>
+      <Text style={{ color: theme.muted, fontSize: 13, fontFamily: FONTS.ui, textAlign: 'center' }}>Ratb · {t('settings.version', { v: CURRENT })}</Text>
+      </>}
     </Sheet>
   );
 }
 
+const SHARE_URL = 'https://apps.apple.com/app/id6832455721';
+const PRIVACY_URL = 'https://claude.ai/artifact/WLV9XEFtgNZDEq6s4YW1N3';
+
 const styles = StyleSheet.create({
+  more: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1 },
   lbl: { fontFamily: FONTS.uiBold, fontSize: 13, letterSpacing: 1.2 },
   grid: { flexDirection: 'row', borderWidth: 1, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 4 },
   cell: { flex: 1, alignItems: 'center', gap: 3 },

@@ -39,6 +39,7 @@ import { loadQada, saveQada } from './src/lib/qada';
 import { markFirstUse } from './src/lib/review';
 import { checkStoreUpdate, remindLater, openStore, fetchOtaUpdate, applyOtaUpdate } from './src/lib/appUpdate';
 import { StoreUpdateCard, OtaReadyBar } from './src/components/UpdatePrompt';
+import Guide from './src/components/Guide';
 import { findTimetable } from './src/lib/timetable';
 import { jamaatTimes } from './src/lib/mosque';
 
@@ -75,7 +76,8 @@ export default function App() {
   const [mosqueFrom, setMosqueFrom] = useState(null); // sheet to return to when My mosque closes
   const [incoming, setIncoming] = useState(null); // a shared mosque timetable waiting to be confirmed
   const [notifOn, setNotifOn] = useState(false);
-  const [sheet, setSheet] = useState(null); // 'lib' | 'sched' | 'duas' | 'qibla' | 'history' | 'quran' | 'edit'
+  const [sheet, setSheet] = useState(null); // 'lib' | 'sched' | 'settings' | 'duas' | 'qibla' | 'history' | 'quran' | 'edit'
+  const [guide, setGuide] = useState(false); // feature tour
   const [editing, setEditing] = useState(null); // custom dhikr being edited, or 'new'
   const [quranSurah, setQuranSurah] = useState(null);
   const [restartNote, setRestartNote] = useState(false);
@@ -155,6 +157,14 @@ export default function App() {
       return next;
     });
   }, []);
+
+  // First time after onboarding: show the feature tour once (when nothing else is open).
+  const guideShown = useRef(false);
+  useEffect(() => {
+    if (!settings?.onboarded || settings.guideSeen || sheet || guideShown.current) return undefined;
+    const id = setTimeout(() => { guideShown.current = true; setGuide(true); }, 900);
+    return () => clearTimeout(id);
+  }, [settings?.onboarded, settings?.guideSeen, sheet]);
 
   // Travelled more than 15 km since the last check? Move prayer times to the new place.
   const checkTravel = useCallback(async (s) => {
@@ -323,6 +333,7 @@ export default function App() {
         onOpenSchedule={() => setSheet('sched')}
         onOpenQibla={() => setSheet('qibla')}
         onOpenHistory={() => setSheet('history')}
+        onOpenSettings={() => setSheet('settings')}
         onOpenQuran={() => openQuran(null)}
       />
       {(azanPlaying || restartNote) && (
@@ -359,21 +370,29 @@ export default function App() {
         onClose={() => { setEditing(null); setSheet('lib'); }}
         theme={theme}
       />
-      <Schedule
-        visible={sheet === 'sched'}
-        onClose={() => setSheet(null)}
-        onStart={choose}
-        settings={settings}
-        update={update}
-        notifOn={notifOn}
-        onEnableNotifs={async () => { const g = await requestNotificationPermission(); setNotifOn(g); if (g) rescheduleAll(settings); }}
-        onLanguage={changeLanguage}
-        onOpenMosque={() => openMosque('sched')}
-        salah={salah}
-        onToggleSalah={toggleSalah}
-        theme={theme}
-      />
-      <OtaReadyBar visible={otaReady && !storeUpdate && !sheet} onRestart={applyOtaUpdate} theme={theme} />
+      {['sched', 'settings'].map((m) => (
+        <Schedule
+          key={m}
+          mode={m === 'settings' ? 'settings' : 'prayers'}
+          visible={sheet === m}
+          onClose={() => setSheet(null)}
+          onStart={choose}
+          settings={settings}
+          update={update}
+          notifOn={notifOn}
+          onEnableNotifs={async () => { const g = await requestNotificationPermission(); setNotifOn(g); if (g) rescheduleAll(settings); }}
+          onLanguage={changeLanguage}
+          onOpenMosque={() => openMosque(m)}
+          onOpenSettings={() => setSheet('settings')}
+          onOpenGuide={() => { setSheet(null); setGuide(true); }}
+          onOpenHistory={() => setSheet('history')}
+          salah={salah}
+          onToggleSalah={toggleSalah}
+          theme={theme}
+        />
+      ))}
+      <Guide visible={guide} onClose={() => { setGuide(false); if (!settings.guideSeen) update({ guideSeen: true }); }} theme={theme} />
+      <OtaReadyBar visible={otaReady && !storeUpdate && !sheet && !guide} onRestart={applyOtaUpdate} theme={theme} />
       <StoreUpdateCard info={storeUpdate} theme={theme}
         onUpdate={() => { openStore(); if (!storeUpdate.force) setStoreUpdate(null); }}
         onLater={() => { remindLater(storeUpdate.latest); setStoreUpdate(null); }} />

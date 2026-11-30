@@ -28,7 +28,7 @@ const until = (ms) => {
   return m >= 60 ? t('time.hm', { h: Math.floor(m / 60), m: m % 60 }) : t('time.m', { m });
 };
 
-export default function Counter({ theme, progress, setProgress, settings, next, jamaat, onOpenMosque, onHideJamaat, onChoose, onOpenLibrary, onOpenDuas, onOpenSchedule, onOpenQibla, onOpenHistory, onOpenQuran }) {
+export default function Counter({ theme, progress, setProgress, settings, next, jamaat, onOpenMosque, onHideJamaat, onChoose, onOpenLibrary, onOpenDuas, onOpenSchedule, onOpenQibla, onOpenHistory, onOpenQuran, onOpenSettings }) {
   useKeepAwake();
   const { width, height } = useWindowDimensions();
   const baseRing = Math.min(width * 0.74, 290, height * 0.32);
@@ -240,6 +240,7 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
               {k.type === 'set' ? t('counter.step', { name: setName(k.id), n: k.step + 1, of: k.set.steps.length }) : t('counter.tapHint')}
             </Text>
             <View style={styles.tools}>
+              <Pill theme={theme} small label={'↶  ' + t('nav.undo')} onPress={undo} />
               <Pill theme={theme} small label={armed ? t('counter.tapAgain') : '↺  ' + t('counter.reset')} warn={armed} onPress={reset} />
               <Pill theme={theme} small label={'◐  ' + t('pocket.button')} onPress={() => setPocket(true)} />
             </View>
@@ -254,7 +255,7 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
         <BarBtn theme={theme} label={t('nav.duas')} onPress={onOpenDuas} icon={<Path d="M7 20c-1.7-1.3-3-3.3-3-6V9.5a1.5 1.5 0 0 1 3 0V13M17 20c1.7-1.3 3-3.3 3-6V9.5a1.5 1.5 0 0 0-3 0V13M7 13V5.5a1.5 1.5 0 0 1 3 0V12M17 13V5.5a1.5 1.5 0 0 0-3 0V12" />} />
         <BarBtn theme={theme} label={t('nav.quran')} onPress={onOpenQuran} icon={<Path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5ZM12 6.5v13" />} />
         <BarBtn theme={theme} label={t('nav.prayers')} onPress={onOpenSchedule} icon={<Path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" />} />
-        <BarBtn theme={theme} label={t('nav.undo')} onPress={undo} icon={<Path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />} />
+        <BarBtn theme={theme} label={t('nav.settings')} onPress={onOpenSettings} icon={<><Circle cx={12} cy={12} r={3} /><Path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></>} />
       </View>
 
       <PocketMode visible={pocket} onClose={() => setPocket(false)} onTap={inc} count={shown} target={T} name={name} done={k.done} />
@@ -307,7 +308,7 @@ const styles = StyleSheet.create({
   steps: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
   stepPill: { paddingVertical: 4, paddingHorizontal: 9, borderRadius: 999, borderWidth: 1 },
   hint: { fontFamily: FONTS.ui, fontSize: 13, letterSpacing: 0.8, textAlign: 'center' },
-  tools: { flexDirection: 'row', gap: 8 },
+  tools: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
   done: { alignSelf: 'stretch', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 18, padding: 14 },
   doneT: { fontFamily: FONTS.uiBold, fontSize: 18, textAlign: 'center' },
   doneBtns: { flexDirection: 'row', gap: 8 },
