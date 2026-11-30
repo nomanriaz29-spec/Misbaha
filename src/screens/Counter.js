@@ -6,6 +6,7 @@ import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import BeadRing from '../components/BeadRing';
 import PocketMode from '../components/PocketMode';
+import Tour from '../components/Tour';
 import { fmtTime, getTimes } from '../lib/prayer';
 import { itemFor, labelFor, recommend, setName, duaField, dhikrMeaning, dhikrName, nameMeaning } from '../lib/recommend';
 import { toHijri, formatHijri, isRamadan } from '../lib/hijri';
@@ -28,7 +29,7 @@ const until = (ms) => {
   return m >= 60 ? t('time.hm', { h: Math.floor(m / 60), m: m % 60 }) : t('time.m', { m });
 };
 
-export default function Counter({ theme, progress, setProgress, settings, next, jamaat, onOpenMosque, onHideJamaat, onChoose, onOpenLibrary, onOpenDuas, onOpenSchedule, onOpenQibla, onOpenHistory, onOpenQuran, onOpenSettings }) {
+export default function Counter({ theme, progress, setProgress, settings, next, jamaat, onOpenMosque, onHideJamaat, onChoose, onOpenLibrary, onOpenDuas, onOpenSchedule, onOpenQibla, onOpenHistory, onOpenQuran, onOpenSettings, tour, onTourEnd }) {
   useKeepAwake();
   const { width, height } = useWindowDimensions();
   const baseRing = Math.min(width * 0.74, 290, height * 0.32);
@@ -49,6 +50,9 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
   })).current;
   const k = currentOf(progress);
   const lock = useRef(false);
+  // Controls the interactive tour points at.
+  const refs = { ring: useRef(null), undo: useRef(null), steps: useRef(null), pocket: useRef(null), adhkar: useRef(null), duas: useRef(null),
+    quran: useRef(null), prayers: useRef(null), qibla: useRef(null), history: useRef(null), settings: useRef(null) };
   const scale = useRef(new Animated.Value(1)).current;
   const [armed, setArmed] = useState(false);
   const [pocket, setPocket] = useState(false);
@@ -134,7 +138,7 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
   return (
     <SafeAreaView style={[styles.wrap, { backgroundColor: theme.bg }]}>
       <View style={styles.top}>
-        <Pressable onPress={onOpenHistory} accessibilityRole="button" accessibilityLabel={t('history.title')} hitSlop={8} style={{ flexShrink: 1 }}>
+        <Pressable ref={refs.history} onPress={onOpenHistory} accessibilityRole="button" accessibilityLabel={t('history.title')} hitSlop={8} style={{ flexShrink: 1 }}>
           <Text style={[styles.brand, { color: theme.fg }]}>{t('app.name')}</Text>
           <Text style={[styles.small, { color: theme.muted }]} numberOfLines={1}>{formatHijri(hijri, lang)}</Text>
           <Text style={[styles.small, { color: theme.muted }]} numberOfLines={1}>
@@ -148,7 +152,7 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
               {next ? t('counter.next', { name: next.name, at: fmtTime(next.at) }) : t('prayers.title')}
             </Text>
           </Pressable>
-          <Pressable onPress={onOpenQibla} accessibilityRole="button" accessibilityLabel={t('qibla.title')}
+          <Pressable ref={refs.qibla} onPress={onOpenQibla} accessibilityRole="button" accessibilityLabel={t('qibla.title')}
             style={({ pressed }) => [styles.iconBtn, { backgroundColor: theme.surface, borderColor: theme.line }, pressed && { opacity: 0.6 }]}>
             <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={theme.fg} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
               <Circle cx={12} cy={12} r={9.5} />
@@ -189,7 +193,7 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
         accessibilityRole="button" accessibilityLabel={k.done ? t('counter.doneA11y', { name }) : t('counter.countA11y', { name })}>
         <View style={styles.stageIn} onLayout={(e) => setRestH(Math.max(0, Math.round(e.nativeEvent.layout.height - ringSize)))}>
         {arText ? <Text style={[styles.ar, long && styles.arLong, veryLong && styles.arVeryLong, { color: theme.fg }]}>{arText}</Text> : null}
-        <View style={{ width: ringSize, height: ringSize }}>
+        <View ref={refs.ring} collapsable={false} style={{ width: ringSize, height: ringSize }}>
           <BeadRing size={ringSize} n={n} filled={filled} theme={theme} />
           <View style={styles.center} pointerEvents="none">
             <Animated.Text style={[styles.num, { color: theme.fg, transform: [{ scale }], fontSize: ringSize * 0.3 }]}>{shown}</Animated.Text>
@@ -221,7 +225,7 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
               ) : null}
             </View>
             {k.type === 'set' && !allNames && (
-              <View style={styles.steps}>
+              <View ref={refs.steps} collapsable={false} style={styles.steps}>
                 {k.set.steps.map(([id, cnt], i) => {
                   const step = itemFor(`one:${id}`).item;
                   const short = !isRTL() ? step.tr.split(',')[0].split(' ').slice(0, 2).join(' ') : dhikrName(step).split(' ').slice(0, 2).join(' ');
@@ -240,9 +244,9 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
               {k.type === 'set' ? t('counter.step', { name: setName(k.id), n: k.step + 1, of: k.set.steps.length }) : t('counter.tapHint')}
             </Text>
             <View style={styles.tools}>
-              <Pill theme={theme} small label={'↶  ' + t('nav.undo')} onPress={undo} />
+              <Pill innerRef={refs.undo} theme={theme} small label={'↶  ' + t('nav.undo')} onPress={undo} />
               <Pill theme={theme} small label={armed ? t('counter.tapAgain') : '↺  ' + t('counter.reset')} warn={armed} onPress={reset} />
-              <Pill theme={theme} small label={'◐  ' + t('pocket.button')} onPress={() => setPocket(true)} />
+              <Pill innerRef={refs.pocket} theme={theme} small label={'◐  ' + t('pocket.button')} onPress={() => setPocket(true)} />
             </View>
           </>
         )}
@@ -250,31 +254,32 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
       </Pressable>
 
       <View style={styles.bar}>
-        <BarBtn theme={theme} label={t('nav.adhkar')} primary onPress={onOpenLibrary}
+        <BarBtn innerRef={refs.adhkar} theme={theme} label={t('nav.adhkar')} primary onPress={onOpenLibrary}
           icon={<>{[[12, 5], [5, 12], [19, 12], [12, 19]].map(([x, y]) => <Circle key={x + '' + y} cx={x} cy={y} r={2} />)}</>} />
-        <BarBtn theme={theme} label={t('nav.duas')} onPress={onOpenDuas} icon={<Path d="M7 20c-1.7-1.3-3-3.3-3-6V9.5a1.5 1.5 0 0 1 3 0V13M17 20c1.7-1.3 3-3.3 3-6V9.5a1.5 1.5 0 0 0-3 0V13M7 13V5.5a1.5 1.5 0 0 1 3 0V12M17 13V5.5a1.5 1.5 0 0 0-3 0V12" />} />
-        <BarBtn theme={theme} label={t('nav.quran')} onPress={onOpenQuran} icon={<Path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5ZM12 6.5v13" />} />
-        <BarBtn theme={theme} label={t('nav.prayers')} onPress={onOpenSchedule} icon={<Path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" />} />
-        <BarBtn theme={theme} label={t('nav.settings')} onPress={onOpenSettings} icon={<><Circle cx={12} cy={12} r={3} /><Path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></>} />
+        <BarBtn innerRef={refs.duas} theme={theme} label={t('nav.duas')} onPress={onOpenDuas} icon={<Path d="M7 20c-1.7-1.3-3-3.3-3-6V9.5a1.5 1.5 0 0 1 3 0V13M17 20c1.7-1.3 3-3.3 3-6V9.5a1.5 1.5 0 0 0-3 0V13M7 13V5.5a1.5 1.5 0 0 1 3 0V12M17 13V5.5a1.5 1.5 0 0 0-3 0V12" />} />
+        <BarBtn innerRef={refs.quran} theme={theme} label={t('nav.quran')} onPress={onOpenQuran} icon={<Path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5ZM12 6.5v13" />} />
+        <BarBtn innerRef={refs.prayers} theme={theme} label={t('nav.prayers')} onPress={onOpenSchedule} icon={<Path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" />} />
+        <BarBtn innerRef={refs.settings} theme={theme} label={t('nav.settings')} onPress={onOpenSettings} icon={<><Circle cx={12} cy={12} r={3} /><Path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></>} />
       </View>
 
+      <Tour visible={!!tour && !pocket} targets={refs} total={progress.total} onEnd={onTourEnd} theme={theme} />
       <PocketMode visible={pocket} onClose={() => setPocket(false)} onTap={inc} count={shown} target={T} name={name} done={k.done} />
     </SafeAreaView>
   );
 }
 
-function Pill({ theme, label, onPress, accent, small, warn }) {
+function Pill({ theme, label, onPress, accent, small, warn, innerRef }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.pill, small && styles.pillSmall, { borderColor: accent || warn ? theme.brass : theme.line },
+    <Pressable ref={innerRef} onPress={onPress} style={({ pressed }) => [styles.pill, small && styles.pillSmall, { borderColor: accent || warn ? theme.brass : theme.line },
       accent && { backgroundColor: theme.brassSoft }, pressed && { opacity: 0.6 }]}>
       <Text numberOfLines={1} style={{ color: warn ? theme.brass : theme.fg, fontFamily: FONTS.ui, fontSize: small ? 14 : 15 }}>{label}</Text>
     </Pressable>
   );
 }
 
-function BarBtn({ theme, label, onPress, icon, primary }) {
+function BarBtn({ theme, label, onPress, icon, primary, innerRef }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.barBtn, primary && { backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }, pressed && { opacity: 0.6 }]}>
+    <Pressable ref={innerRef} onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.barBtn, primary && { backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }, pressed && { opacity: 0.6 }]}>
       <Svg width={27} height={27} viewBox="0 0 24 24" fill="none" stroke={theme.fg} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">{icon}</Svg>
       <Text numberOfLines={1} style={{ fontSize: 13, fontFamily: FONTS.ui, color: primary ? theme.fg : theme.muted }}>{label}</Text>
     </Pressable>

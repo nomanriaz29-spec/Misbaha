@@ -39,7 +39,6 @@ import { loadQada, saveQada } from './src/lib/qada';
 import { markFirstUse } from './src/lib/review';
 import { checkStoreUpdate, remindLater, openStore, fetchOtaUpdate, applyOtaUpdate } from './src/lib/appUpdate';
 import { StoreUpdateCard, OtaReadyBar } from './src/components/UpdatePrompt';
-import Guide from './src/components/Guide';
 import { findTimetable } from './src/lib/timetable';
 import { jamaatTimes } from './src/lib/mosque';
 
@@ -77,7 +76,7 @@ export default function App() {
   const [incoming, setIncoming] = useState(null); // a shared mosque timetable waiting to be confirmed
   const [notifOn, setNotifOn] = useState(false);
   const [sheet, setSheet] = useState(null); // 'lib' | 'sched' | 'settings' | 'duas' | 'qibla' | 'history' | 'quran' | 'edit'
-  const [guide, setGuide] = useState(false); // feature tour
+  const [tour, setTour] = useState(false); // interactive tour of the main screen
   const [editing, setEditing] = useState(null); // custom dhikr being edited, or 'new'
   const [quranSurah, setQuranSurah] = useState(null);
   const [restartNote, setRestartNote] = useState(false);
@@ -158,11 +157,11 @@ export default function App() {
     });
   }, []);
 
-  // First time after onboarding: show the feature tour once (when nothing else is open).
+  // First time after onboarding: start the interactive tour once (when nothing else is open).
   const guideShown = useRef(false);
   useEffect(() => {
     if (!settings?.onboarded || settings.guideSeen || sheet || guideShown.current) return undefined;
-    const id = setTimeout(() => { guideShown.current = true; setGuide(true); }, 900);
+    const id = setTimeout(() => { guideShown.current = true; setTour(true); }, 1200);
     return () => clearTimeout(id);
   }, [settings?.onboarded, settings?.guideSeen, sheet]);
 
@@ -334,6 +333,8 @@ export default function App() {
         onOpenQibla={() => setSheet('qibla')}
         onOpenHistory={() => setSheet('history')}
         onOpenSettings={() => setSheet('settings')}
+        tour={tour && !sheet && !storeUpdate}
+        onTourEnd={() => { setTour(false); if (!settings.guideSeen) update({ guideSeen: true }); }}
         onOpenQuran={() => openQuran(null)}
       />
       {(azanPlaying || restartNote) && (
@@ -384,15 +385,14 @@ export default function App() {
           onLanguage={changeLanguage}
           onOpenMosque={() => openMosque(m)}
           onOpenSettings={() => setSheet('settings')}
-          onOpenGuide={() => { setSheet(null); setGuide(true); }}
+          onOpenGuide={() => { setSheet(null); setTimeout(() => setTour(true), 400); }}
           onOpenHistory={() => setSheet('history')}
           salah={salah}
           onToggleSalah={toggleSalah}
           theme={theme}
         />
       ))}
-      <Guide visible={guide} onClose={() => { setGuide(false); if (!settings.guideSeen) update({ guideSeen: true }); }} theme={theme} />
-      <OtaReadyBar visible={otaReady && !storeUpdate && !sheet && !guide} onRestart={applyOtaUpdate} theme={theme} />
+      <OtaReadyBar visible={otaReady && !storeUpdate && !sheet && !tour} onRestart={applyOtaUpdate} theme={theme} />
       <StoreUpdateCard info={storeUpdate} theme={theme}
         onUpdate={() => { openStore(); if (!storeUpdate.force) setStoreUpdate(null); }}
         onLater={() => { remindLater(storeUpdate.latest); setStoreUpdate(null); }} />
