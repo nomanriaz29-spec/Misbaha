@@ -8,9 +8,11 @@ import { FONTS } from '../theme';
 // Count without looking: a black, full-screen tap area (saves battery on OLED screens).
 // Every tap gives a firm buzz, every 33 a double buzz, and the target a long pattern
 // (handled by the counter). Hold anywhere for 1.5 seconds, or tap Done, to leave.
-// On Android the volume buttons count too. That needs the app's own window, so there it is drawn
-// as a full-screen layer instead of a Modal (a Modal is a separate window that gets the key presses).
-const VOLUME = Platform.OS === 'android' && hasVolumeCounting();
+// The volume buttons count too, only while pocket mode is open. On Android that needs the app's own
+// window, so there it is drawn as a full-screen layer instead of a Modal (a Modal is a separate
+// window that gets the key presses). On iPhone the Modal stays.
+const VOLUME = hasVolumeCounting();
+const LAYER = Platform.OS === 'android' && VOLUME;
 
 export default function PocketMode({ visible, onClose, onTap, count, target, name, done }) {
   const insets = useSafeAreaInsets();
@@ -21,8 +23,8 @@ export default function PocketMode({ visible, onClose, onTap, count, target, nam
   useEffect(() => {
     if (!visible || !VOLUME) return undefined;
     const stop = startVolumeCounting(() => tapRef.current());
-    const back = BackHandler.addEventListener('hardwareBackPress', () => { onClose(); return true; });
-    return () => { stop(); back.remove(); };
+    const back = LAYER ? BackHandler.addEventListener('hardwareBackPress', () => { onClose(); return true; }) : null;
+    return () => { stop(); back?.remove(); };
   }, [visible]);
 
   const body = (
@@ -51,7 +53,7 @@ export default function PocketMode({ visible, onClose, onTap, count, target, nam
       </Pressable>
   );
 
-  if (VOLUME) {
+  if (LAYER) {
     if (!visible) return null;
     return (
       <View style={styles.layer}>

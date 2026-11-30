@@ -1,5 +1,5 @@
-// Android: count with the volume buttons in pocket mode. Does nothing on iPhone
-// (Apple doesn't allow apps to repurpose the volume buttons) or in builds without the module.
+// Pocket mode: count with the volume buttons (Android and iPhone). Only switched on while pocket
+// mode is open. Does nothing in builds without the module (Expo Go, tests, older builds).
 let native = null;
 try {
   native = require('expo-modules-core').requireOptionalNativeModule('RatbKeys');

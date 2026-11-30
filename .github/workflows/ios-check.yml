@@ -32,6 +32,12 @@ jobs:
             -target arm64-apple-ios17.0-simulator \
             targets/prayer-widget/*.swift
 
+      - name: Typecheck pocket-mode volume counting (modules/ratb-keys)
+        run: |
+          xcrun --sdk iphonesimulator swiftc -typecheck \
+            -target arm64-apple-ios15.1-simulator \
+            modules/ratb-keys/ios/VolumeWatcher.swift
+
       - name: Typecheck Apple Watch app
         run: |
           xcrun --sdk watchsimulator swiftc -typecheck \
