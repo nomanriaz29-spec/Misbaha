@@ -71,6 +71,27 @@ export default function Mosque({ visible, onClose, settings, update, incoming, o
   const now = new Date();
   const azan = settings.location ? getTimes(settings.location, settings, now) : null;
   const jt = draft && settings.location ? jamaatTimes({ ...settings, mosque: draft }, now) : null;
+  // At the masjid: the jamaat nearest to now (within 45 minutes either side) can be set to the
+  // current minute in one tap, keeping its mode (minutes after azan, or a fixed time).
+  const nowMin = new Date(Math.round(now.getTime() / 60000) * 60000);
+  let justNow = null;
+  if (jt && azan) {
+    for (const k of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+      const gap = Math.abs(jt[k].getTime() - now.getTime());
+      if (gap <= 45 * 60000 && (!justNow || gap < justNow.gap)) {
+        const key = k === 'dhuhr' && jt.isJumuah ? 'jumuah' : k;
+        justNow = { k, key, gap, at: jt[k], name: key === 'jumuah' ? t('jamaat.jumuah') : t('prayer.' + k) };
+      }
+    }
+    if (justNow && Math.round((justNow.at.getTime() - nowMin.getTime()) / 60000) === 0) justNow = null; // already right
+  }
+  const setJustNow = () => {
+    if (!justNow) return;
+    const j = draft.jamaat[justNow.key];
+    const az = azan[justNow.k];
+    if (j.mode === 'after' && az) setJ(justNow.key, { mode: 'after', min: Math.max(0, Math.min(120, Math.round((nowMin - az) / 60000))) });
+    else setJ(justNow.key, { mode: 'fixed', time: hhmm(nowMin) });
+  };
 
   return (
     <Sheet visible={visible} title={t('mosque.title')} onClose={onClose} theme={theme}>
@@ -143,8 +164,18 @@ export default function Mosque({ visible, onClose, settings, update, incoming, o
                 maxLength={80} style={[styles.input, { color: theme.fg, borderColor: theme.line, flex: 1, fontFamily: FONTS.uiBold }]} accessibilityLabel={t('custom.name')} />
               <Pill theme={theme} label={t('common.change')} on={false} onPress={() => { setState({ busy: false, list: null, error: '' }); setView('find'); }} />
             </Row>
-            <Row theme={theme}><T theme={theme} style={{ color: theme.muted, fontSize: 14, lineHeight: 20 }}>{t('mosque.editHint')}</T></Row>
+            <Row theme={theme}><T theme={theme} style={{ color: theme.muted, fontSize: 14, lineHeight: 20 }}>{t('mosque.editHint')} {t('mosque.stepHint')}</T></Row>
           </Group>
+
+          {justNow ? (
+            <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.brass }]}>
+              <T theme={theme} style={{ fontFamily: FONTS.uiBold }}>{t('mosque.nowTitle')}</T>
+              <T theme={theme} style={{ color: theme.muted, fontSize: 14, lineHeight: 20 }}>{t('mosque.nowBody', { prayer: justNow.name, time: fmtTime(justNow.at) })}</T>
+              <Pressable onPress={setJustNow} accessibilityRole="button" style={[styles.primary, { backgroundColor: theme.brass }]}>
+                <Text style={{ color: theme.bg, fontFamily: FONTS.uiBold, fontSize: 16 }}>{t('mosque.nowBtn', { prayer: justNow.name, time: fmtTime(nowMin) })}</Text>
+              </Pressable>
+            </View>
+          ) : null}
 
           <Group label={t('mosque.jamaat')} theme={theme}>
             {JAMAAT_KEYS.map((k, i) => {
@@ -168,12 +199,12 @@ export default function Mosque({ visible, onClose, settings, update, incoming, o
                     </View>
                     {j.mode === 'after' ? (
                       <Step theme={theme} label={name} value={t('mosque.plusMin', { n: j.min })}
-                        onMinus={() => setJ(k, { mode: 'after', min: Math.max(0, j.min - 5) })}
-                        onPlus={() => setJ(k, { mode: 'after', min: Math.min(120, j.min + 5) })} />
+                        onMinus={(n) => setJ(k, { mode: 'after', min: Math.max(0, j.min - n) })}
+                        onPlus={(n) => setJ(k, { mode: 'after', min: Math.min(120, j.min + n) })} />
                     ) : (
                       <Step theme={theme} label={name} value={fmtTime(new Date(`2000-01-01T${j.time}:00`))}
-                        onMinus={() => setJ(k, { mode: 'fixed', time: shiftTime(j.time, -5) })}
-                        onPlus={() => setJ(k, { mode: 'fixed', time: shiftTime(j.time, 5) })} />
+                        onMinus={(n) => setJ(k, { mode: 'fixed', time: shiftTime(j.time, -n) })}
+                        onPlus={(n) => setJ(k, { mode: 'fixed', time: shiftTime(j.time, n) })} />
                     )}
                   </View>
                 </Row>
@@ -224,12 +255,13 @@ function Pill({ theme, label, on, onPress, small }) {
     </Pressable>
   );
 }
+// Tap moves 1 minute, hold moves 5, so any timetable can be matched exactly.
 function Step({ theme, onMinus, onPlus, value, label }) {
   return (
     <View style={styles.stepper}>
-      <Pressable onPress={onMinus} hitSlop={6} accessibilityLabel={label + ' −5'} style={[styles.stepBtn, { borderColor: theme.line }]}><T theme={theme} style={{ fontSize: 19 }}>−</T></Pressable>
+      <Pressable onPress={() => onMinus(1)} onLongPress={() => onMinus(5)} delayLongPress={400} hitSlop={6} accessibilityLabel={label + ' −1'} style={[styles.stepBtn, { borderColor: theme.line }]}><T theme={theme} style={{ fontSize: 19 }}>−</T></Pressable>
       <T theme={theme} style={{ minWidth: 74, textAlign: 'center', fontFamily: FONTS.numMed, fontVariant: ['tabular-nums'] }}>{value}</T>
-      <Pressable onPress={onPlus} hitSlop={6} accessibilityLabel={label + ' +5'} style={[styles.stepBtn, { borderColor: theme.line }]}><T theme={theme} style={{ fontSize: 19 }}>+</T></Pressable>
+      <Pressable onPress={() => onPlus(1)} onLongPress={() => onPlus(5)} delayLongPress={400} hitSlop={6} accessibilityLabel={label + ' +1'} style={[styles.stepBtn, { borderColor: theme.line }]}><T theme={theme} style={{ fontSize: 19 }}>+</T></Pressable>
     </View>
   );
 }
