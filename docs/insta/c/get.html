@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Ratb transfer</title>
+<body style="background:#0F1A19;color:#E9E5D9;font:16px system-ui;padding:24px">Loading…
+<script>
+// Sends one carousel image to the Instagram tab through the URL fragment (temporary, for posting).
+(async () => {
+  const f = new URLSearchParams(location.search).get('f');
+  const buf = new Uint8Array(await (await fetch(f, {cache: 'no-store'})).arrayBuffer());
+  let bin = ''; for (let k = 0; k < buf.length; k += 32768) bin += String.fromCharCode.apply(null, buf.subarray(k, k + 32768));
+  location.href = 'https://www.instagram.com/#ratbimg:' + f + ':' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_');
+})();
+</script>
