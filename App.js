@@ -20,7 +20,7 @@ import { loadSalah, saveSalah, togglePrayed } from './src/lib/salah';
 import { prayedFromResponse } from './src/lib/salahActions';
 import { syncSalahWidget } from './src/lib/widget';
 import { takeCounterTaps, applyTaps, writeCounterWidget } from './src/lib/counterWidget';
-import { syncLiveActivity } from './src/lib/live';
+import { syncLiveActivity, leaveLiveActivity } from './src/lib/live';
 import { refreshAndroidWidgets } from './src/widgets/android';
 import { isValidKey, isOpenableKey, isDone, setCustomRegistry } from './src/lib/recommend';
 import { applyLang, needsDirectionChange, setDirection, t } from './src/i18n';
@@ -176,13 +176,14 @@ export default function App() {
   // While the app is open, start the prayer countdown when the 20 minutes begin (iPhone).
   useEffect(() => {
     const id = setInterval(() => {
-      if (AppState.currentState === 'active') syncLiveActivity(settingsRef.current, false);
+      if (AppState.currentState === 'active') syncLiveActivity(settingsRef.current);
     }, 30000);
     return () => clearInterval(id);
   }, []);
   // When the app comes back to the foreground: new day? refresh reminders and the "next" chip.
   useEffect(() => {
     const sub = AppState.addEventListener('change', async (st) => {
+      if (st === 'background') leaveLiveActivity();
       if (st !== 'active') { flushHistory(); return; }
       setProgressState((cur) => (cur && cur.day !== todayKey() ? { day: todayKey(), total: 0, cur: cur.cur, prog: {} } : cur));
       setNotifOn(await hasNotificationPermission());

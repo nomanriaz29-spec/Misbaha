@@ -3,8 +3,8 @@ import SwiftUI
 import WidgetKit
 
 // Lock Screen and Dynamic Island countdown to the next prayer. It appears 20 minutes before each
-// prayer: started by a push from Ratb's server (iOS 17.2+), or by the app when it's open in that window
-// (modules/ratb-live, src/lib/live.js, server/live-push). Once the prayer comes in it says so until it ends.
+// prayer: started by the app while it runs in that window
+// (modules/ratb-live, src/lib/live.js). Once the prayer comes in it says so until it ends.
 
 private let lBg = Color(red: 15 / 255, green: 26 / 255, blue: 25 / 255)
 private let lFg = Color(red: 233 / 255, green: 229 / 255, blue: 217 / 255)

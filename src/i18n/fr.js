@@ -279,7 +279,6 @@ export default {
   'live.toggle': "Compte à rebours de la prière",
   'live.toggleSub': "20 minutes avant chaque prière, sur l’écran verrouillé et dans la Dynamic Island",
   'live.now': "C’est l’heure de la prière",
-  'live.soon': "{name} dans {n} minutes",
   'widget.verseTitle': 'Verset du jour',
   'widget.verseOpen': 'Ouvrez Ratb pour charger le verset du jour',
   'widgets.title': 'Widgets de l’écran d’accueil',

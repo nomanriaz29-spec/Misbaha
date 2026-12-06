@@ -275,7 +275,6 @@ export default {
   'live.toggle': "Hitung mundur salat",
   'live.toggleSub': "20 menit sebelum setiap salat, di Layar Kunci dan Dynamic Island",
   'live.now': "Waktunya salat",
-  'live.soon': "{name} dalam {n} menit",
   'widget.verseTitle': 'Ayat hari ini',
   'widget.verseOpen': 'Buka Ratb untuk memuat ayat hari ini',
   'widgets.title': 'Widget layar utama',

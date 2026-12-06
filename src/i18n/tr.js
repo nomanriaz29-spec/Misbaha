@@ -275,7 +275,6 @@ export default {
   'live.toggle': "Namaz geri sayımı",
   'live.toggleSub': "Her namazdan 20 dakika önce, Kilit Ekranı’nda ve Dynamic Island’da",
   'live.now': "Namaz vakti",
-  'live.soon': "{name} vaktine {n} dakika",
   'widget.verseTitle': 'Günün ayeti',
   'widget.verseOpen': 'Bugünün ayetini yüklemek için Ratb’ı açın',
   'widgets.title': 'Ana ekran widget’ları',

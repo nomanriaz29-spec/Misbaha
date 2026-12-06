@@ -275,7 +275,6 @@ export default {
   'live.toggle': "নামাজের কাউন্টডাউন",
   'live.toggleSub': "প্রতি নামাজের ২০ মিনিট আগে, লক স্ক্রিন ও ডায়নামিক আইল্যান্ডে",
   'live.now': "নামাজের সময় হয়েছে",
-  'live.soon': "{name} {n} মিনিট পরে",
   'widget.verseTitle': 'আজকের আয়াত',
   'widget.verseOpen': 'আজকের আয়াত লোড করতে Ratb খুলুন',
   'widgets.title': 'হোম স্ক্রিন উইজেট',

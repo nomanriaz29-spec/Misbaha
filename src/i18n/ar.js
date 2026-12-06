@@ -276,7 +276,6 @@ export default {
   'live.toggle': "العدّ التنازلي للصلاة",
   'live.toggleSub': "قبل كل صلاة بعشرين دقيقة، على شاشة القفل وفي الجزيرة الديناميكية",
   'live.now': "حان وقت الصلاة",
-  'live.soon': "{name} بعد {n} دقيقة",
   'widget.verseTitle': 'آية اليوم',
   'widget.verseOpen': "افتح رطب لتحميل آية اليوم",
   'widgets.title': 'أدوات الشاشة الرئيسية',

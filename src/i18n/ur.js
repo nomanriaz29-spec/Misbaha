@@ -276,7 +276,6 @@ export default {
   'live.toggle': "نماز کی الٹی گنتی",
   'live.toggleSub': "ہر نماز سے 20 منٹ پہلے، لاک اسکرین اور ڈائنامک آئی لینڈ پر",
   'live.now': "نماز کا وقت ہو گیا",
-  'live.soon': "{name} میں {n} منٹ",
   'widget.verseTitle': 'آج کی آیت',
   'widget.verseOpen': "آج کی آیت کے لیے رطب کھولیں",
   'widgets.title': 'ہوم اسکرین ویجیٹس',

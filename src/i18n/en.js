@@ -281,7 +281,6 @@ export default {
   'live.toggle': "Prayer countdown",
   'live.toggleSub': "20 minutes before each prayer, on the Lock Screen and in the Dynamic Island",
   'live.now': "Time for salah",
-  'live.soon': "{name} in {n} minutes",
   'widget.verseTitle': 'Verse of the day',
   'widget.verseOpen': "Open Ratb to load today's verse",
   'widgets.title': 'Home screen widgets',
