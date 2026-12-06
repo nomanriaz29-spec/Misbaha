@@ -32,6 +32,12 @@ jobs:
             -target arm64-apple-ios17.0-simulator \
             targets/prayer-widget/*.swift
 
+      - name: Typecheck the prayer countdown Live Activity logic (modules/ratb-live)
+        run: |
+          xcrun --sdk iphonesimulator swiftc -typecheck \
+            -target arm64-apple-ios16.2-simulator \
+            modules/ratb-live/ios/PrayerCountdownAttributes.swift modules/ratb-live/ios/RatbLiveCore.swift
+
       - name: Typecheck pocket-mode volume counting (modules/ratb-keys)
         run: |
           xcrun --sdk iphonesimulator swiftc -typecheck \

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Ratb",
     "slug": "misbaha",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "runtimeVersion": {
       "policy": "fingerprint"
     },
@@ -183,7 +183,11 @@
         },
         "projectId": "3c8133b8-823c-4a51-8868-5ab493b08bc3"
       },
-      "supportsRTL": true
+      "supportsRTL": true,
+      "livePush": {
+        "url": "",
+        "key": ""
+      }
     }
   }
 }

@@ -173,6 +173,13 @@ export default function App() {
     update(rest);
   }, [update]);
 
+  // While the app is open, start the prayer countdown when the 20 minutes begin (iPhone).
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (AppState.currentState === 'active') syncLiveActivity(settingsRef.current, false);
+    }, 30000);
+    return () => clearInterval(id);
+  }, []);
   // When the app comes back to the foreground: new day? refresh reminders and the "next" chip.
   useEffect(() => {
     const sub = AppState.addEventListener('change', async (st) => {

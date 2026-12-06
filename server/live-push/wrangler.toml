@@ -1,0 +1,20 @@
+name = "ratb-live-push"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+BUNDLE_ID = "com.nomanriaz.misbaha"
+APNS_TEAM_ID = "J42F53B44H"
+
+[[durable_objects.bindings]]
+name = "DEVICES"
+class_name = "Device"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Device"]
+
+# Secrets (set with `npx wrangler secret put NAME`, never committed):
+#   APNS_KEY     the contents of the AuthKey_XXXXXXXXXX.p8 file from developer.apple.com
+#   APNS_KEY_ID  the 10-character Key ID shown next to that key
+#   APP_KEY      any long random string; the same value goes in app.json > extra > livePush > key

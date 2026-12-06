@@ -441,6 +441,7 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
         <LinkRow label={t('settings.history')} onPress={onOpenHistory} />
         <LinkRow label={t('settings.rate')} onPress={openStore} />
         <LinkRow label={t('settings.share')} onPress={() => Share.share({ message: t('settings.shareMsg', { url: SHARE_URL }) }).catch(() => {})} />
+        <LinkRow label={t('settings.instagram')} sub="@ratbapp" onPress={openInstagram} />
         <LinkRow label={t('settings.privacy')} onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} />
       </Group>
 
@@ -452,6 +453,10 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
 }
 
 const SHARE_URL = 'https://apps.apple.com/app/id6832455721';
+const INSTAGRAM = 'ratbapp';
+// Opens the Instagram app on Ratb's profile, or the website when the app isn't installed.
+const openInstagram = () =>
+  Linking.openURL(`instagram://user?username=${INSTAGRAM}`).catch(() => Linking.openURL(`https://www.instagram.com/${INSTAGRAM}/`).catch(() => {}));
 const PRIVACY_URL = 'https://claude.ai/artifact/WLV9XEFtgNZDEq6s4YW1N3';
 
 const styles = StyleSheet.create({
