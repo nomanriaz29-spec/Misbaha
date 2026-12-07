@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import { getTimes, PRAYER_KEYS } from './prayer';
+import { sunnahTimes } from './ishraq';
 import { t, getLang, isRTL } from '../i18n';
 import { verseFor, slotStart } from './verseOfDay';
 import { refreshAndroidWidgets } from '../widgets/android';
@@ -22,7 +23,7 @@ if (Platform.OS === 'ios') {
 }
 
 // Writes the next 30 days of prayer times for the widget and asks iOS to redraw it.
-// Shape: { place, updated, days: [{ d: 'YYYY-MM-DD', t: [fajr, dhuhr, asr, maghrib, isha] (unix seconds) }],
+// Shape: { place, updated, days: [{ d: 'YYYY-MM-DD', t: [fajr, dhuhr, asr, maghrib, isha] (unix seconds), x: ishraq (optional) }],
 //          labels: { names: [5 prayer names], next, inPrefix, open, rtl } }  (labels follow the app's language)
 export function updateWidget(settings) {
   if (Platform.OS === 'android') { refreshAndroidWidgets(settings); return; }
@@ -36,7 +37,8 @@ export function updateWidget(settings) {
       day.setDate(day.getDate() + i);
       const tm = getTimes(settings.location, settings, day);
       const d = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
-      days.push({ d, t: PRAYER_KEYS.map((k) => Math.floor(tm[k].getTime() / 1000)) });
+      const sn = settings.ishraq !== false ? sunnahTimes(tm, settings) : null;
+      days.push({ d, t: PRAYER_KEYS.map((k) => Math.floor(tm[k].getTime() / 1000)), ...(sn ? { x: Math.floor(sn.ishraq.getTime() / 1000) } : {}) });
     }
     const storage = new ExtensionStorage(APP_GROUP);
     const labels = {
@@ -46,6 +48,7 @@ export function updateWidget(settings) {
       open: t('widget.open'),
       rtl: isRTL(),
       lang: getLang(),
+      ishraq: t('ishraq.name'),
     };
     storage.set('prayers', JSON.stringify({ place: settings.location.name || '', updated: Math.floor(Date.now() / 1000), days, labels }));
     ExtensionStorage.reloadWidget();

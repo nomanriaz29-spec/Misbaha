@@ -4,6 +4,7 @@ import { openStore, CURRENT } from '../lib/appUpdate';
 import Sheet, { Group } from '../components/Sheet';
 import { getTimes, fmtTime, METHODS, PRAYERS, defaultsForCountry } from '../lib/prayer';
 import { sunnahTimes, ISHRAQ_MIN, ISHRAQ_MAX, ishraqMinutes } from '../lib/ishraq';
+import { isNaflDone } from '../lib/nafl';
 import { detectLocation, CITIES } from '../lib/location';
 import { DAILY } from '../data/adhkar';
 import { FONTS } from '../theme';
@@ -48,7 +49,7 @@ export function buildPlan(settings, now = new Date()) {
 
 // One component, two sheets: mode 'prayers' (today's times, ticks, today's reminders) and
 // mode 'settings' (mosque, location, calculation, alerts, reminders, calendar, widgets, language, help).
-export default function Schedule({ visible, onClose, onStart, settings, update, notifOn, onEnableNotifs, onLanguage, salah, onToggleSalah, onOpenMosque, onOpenSettings, onOpenGuide, onOpenHistory, mode = 'prayers', theme }) {
+export default function Schedule({ visible, onClose, onStart, settings, update, notifOn, onEnableNotifs, onLanguage, salah, onToggleSalah, nafl, onToggleNafl, onOpenMosque, onOpenSettings, onOpenGuide, onOpenHistory, mode = 'prayers', theme }) {
   const S = mode === 'settings';
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -165,6 +166,20 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
                 {t('ishraq.until', { time: fmtTime(sun.duhaEnd) })}<Text style={{ color: theme.brass }}>{'  ·  ' + t('ishraq.best', { time: fmtTime(sun.best) })}</Text>
               </Text>
             </View>
+            {onToggleNafl ? (
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 2 }}>
+                {[['ishraq', sun.ishraq], ['duha', sun.ishraq]].map(([k, from]) => {
+                  const done = isNaflDone(nafl, today, k);
+                  const open = from <= new Date();
+                  return (
+                    <Pressable key={k} disabled={!open} onPress={() => onToggleNafl(today, k)} accessibilityRole="checkbox" accessibilityState={{ checked: done, disabled: !open }}
+                      style={[styles.naflPill, { borderColor: done ? theme.brass : theme.line, backgroundColor: done ? theme.brassSoft : 'transparent', opacity: open ? 1 : 0.4 }]}>
+                      <Text style={{ color: done ? theme.brass : theme.fg, fontSize: 14, fontFamily: FONTS.ui }}>{(done ? '✓ ' : '') + t(k === 'ishraq' ? 'ishraq.prayed' : 'duha.prayed')}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : null}
             <Text style={{ color: theme.muted, fontSize: 13, fontFamily: FONTS.ui, lineHeight: 18 }}>{t('ishraq.hadith')}</Text>
             <Text style={{ color: theme.brass, fontSize: 12, fontFamily: FONTS.ui }}>{t('ishraq.source')}</Text>
           </View>
@@ -507,6 +522,7 @@ const styles = StyleSheet.create({
   lbl: { fontFamily: FONTS.uiBold, fontSize: 13, letterSpacing: 1.2 },
   grid: { flexDirection: 'row', borderWidth: 1, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 4 },
   sunnah: { borderWidth: 1, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, gap: 6 },
+  naflPill: { borderWidth: 1, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12 },
   cell: { flex: 1, alignItems: 'center', gap: 3 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
   opt: { paddingVertical: 12, paddingHorizontal: 22, borderTopWidth: 1 },

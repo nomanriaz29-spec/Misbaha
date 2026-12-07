@@ -11,6 +11,7 @@ import { Figtree_400Regular, Figtree_600SemiBold } from '@expo-google-fonts/figt
 import { useTheme, FONTS } from './src/theme';
 import { playSound, stopSound } from './src/lib/sounds';
 import { loadSettings, saveSettings, loadProgress, saveProgress, todayKey } from './src/lib/storage';
+import { loadNafl, saveNafl, toggleNafl } from './src/lib/nafl';
 import { rescheduleAll, hasNotificationPermission, requestNotificationPermission, setupChannel } from './src/lib/notifications';
 import { registerBackgroundRefresh } from './src/lib/background';
 import { refreshLocationIfMoved } from './src/lib/location';
@@ -70,6 +71,7 @@ export default function App() {
   }, []);
   const [history, setHistory] = useState(null);
   const [salah, setSalah] = useState(null); // prayer tracker
+  const [nafl, setNafl] = useState({}); // Ishraq and Duha ticks
   const [custom, setCustom] = useState(null);
   const [qada, setQadaState] = useState(null); // make-up prayers
   const [mosqueFrom, setMosqueFrom] = useState(null); // sheet to return to when My mosque closes
@@ -102,6 +104,7 @@ export default function App() {
       if (seeded !== h) saveHistory(seeded);
       setCustom(cu); setSettings(s); setProgressState(p); setHistory(seeded);
       setSalah(syncSalahWidget(sl).log); // picks up prayers ticked on the iPhone widget
+      loadNafl().then(setNafl);
       await setupChannel();
       setNotifOn(await hasNotificationPermission());
       if (s.onboarded) { rescheduleAll(s).catch(() => {}); registerBackgroundRefresh(); checkTravel(s); }
@@ -211,6 +214,11 @@ export default function App() {
       refreshAndroidWidgets(settingsRef.current);
       return next;
     });
+  }, []);
+
+  // Ishraq / Duha tick (nafl: never counted as missed).
+  const onToggleNafl = useCallback((day, key) => {
+    setNafl((cur) => { const next = toggleNafl(cur, day, key); saveNafl(next); return next; });
   }, []);
 
   const openQuran = (surah) => { setQuranSurah(surah || null); setSheet('quran'); };
@@ -356,7 +364,7 @@ export default function App() {
           <Text style={{ color: theme.bg, fontFamily: FONTS.ui, fontSize: 15 }}>{azanPlaying ? t('azan.stop') : '✕'}</Text>
         </Pressable>
       )}
-      <History visible={sheet === 'history'} onClose={() => setSheet(null)} history={history} salah={salah} onToggleSalah={toggleSalah} settings={settings} qada={qada} onOpenQada={() => setSheet('qada')} theme={theme} />
+      <History visible={sheet === 'history'} onClose={() => setSheet(null)} history={history} salah={salah} onToggleSalah={toggleSalah} nafl={nafl} onToggleNafl={onToggleNafl} settings={settings} qada={qada} onOpenQada={() => setSheet('qada')} theme={theme} />
       <Qada visible={sheet === 'qada'} onClose={() => setSheet('history')} qada={qada} setQada={setQada} settings={settings} theme={theme} />
       <Duas visible={sheet === 'duas'} onClose={() => setSheet(null)} onChoose={choose} theme={theme} />
       <Qibla visible={sheet === 'qibla'} onClose={() => setSheet(null)} settings={settings} theme={theme} />
@@ -398,6 +406,8 @@ export default function App() {
           onOpenHistory={() => setSheet('history')}
           salah={salah}
           onToggleSalah={toggleSalah}
+          nafl={nafl}
+          onToggleNafl={onToggleNafl}
           theme={theme}
         />
       ))}

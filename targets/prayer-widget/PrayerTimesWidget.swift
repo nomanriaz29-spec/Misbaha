@@ -41,6 +41,7 @@ private struct Payload: Decodable {
   struct Day: Decodable {
     let d: String
     let t: [Double] // fajr, dhuhr, asr, maghrib, isha as unix seconds
+    let x: Double? // Ishraq, when the user shows it
   }
   struct Labels: Decodable {
     let names: [String]?
@@ -49,6 +50,7 @@ private struct Payload: Decodable {
     let open: String?
     let rtl: Bool?
     let lang: String?
+    let ishraq: String?
   }
   let place: String
   let days: [Day]
@@ -59,6 +61,7 @@ struct PrayerData {
   let place: String
   let prayers: [Prayer]
   var labels = WidgetLabels()
+  var extras: [Prayer] = [] // Ishraq: can be "next" between Fajr and sunrise+, but has no row in the day list
 }
 
 func loadPrayers(defaults: UserDefaults? = UserDefaults(suiteName: appGroup)) -> PrayerData? {
@@ -80,12 +83,15 @@ func loadPrayers(defaults: UserDefaults? = UserDefaults(suiteName: appGroup)) ->
   }
 
   var list: [Prayer] = []
+  var extras: [Prayer] = []
+  let ishraqName = payload.labels?.ishraq ?? "Ishraq"
   for day in payload.days {
     for (i, ts) in day.t.enumerated() where i < names.count {
       list.append(Prayer(name: names[i], date: Date(timeIntervalSince1970: ts)))
     }
+    if let x = day.x { extras.append(Prayer(name: ishraqName, date: Date(timeIntervalSince1970: x))) }
   }
-  return PrayerData(place: payload.place, prayers: list.sorted { $0.date < $1.date }, labels: labels)
+  return PrayerData(place: payload.place, prayers: list.sorted { $0.date < $1.date }, labels: labels, extras: extras.sorted { $0.date < $1.date })
 }
 
 struct PrayerEntry: TimelineEntry {
@@ -96,9 +102,12 @@ struct PrayerEntry: TimelineEntry {
   var labels = WidgetLabels()
 }
 
-func makeEntry(at date: Date, place: String, prayers: [Prayer], labels: WidgetLabels = WidgetLabels()) -> PrayerEntry {
-  let next = prayers.first { $0.date > date }
-  let anchor = next?.date ?? date
+func makeEntry(at date: Date, place: String, prayers: [Prayer], labels: WidgetLabels = WidgetLabels(), extras: [Prayer] = []) -> PrayerEntry {
+  let fard = prayers.first { $0.date > date }
+  // Ishraq is next only in the gap after Fajr, before it comes in.
+  let ishraq = extras.first { $0.date > date && (fard == nil || $0.date < fard!.date) }
+  let next = ishraq ?? fard
+  let anchor = fard?.date ?? date
   let day = prayers.filter { Calendar.current.isDate($0.date, inSameDayAs: anchor) }
   return PrayerEntry(date: date, place: place, next: next, day: day, labels: labels)
 }
@@ -122,7 +131,7 @@ struct Provider: TimelineProvider {
 
   func getSnapshot(in context: Context, completion: @escaping (PrayerEntry) -> Void) {
     if let data = loadPrayers() {
-      completion(makeEntry(at: Date(), place: data.place, prayers: data.prayers, labels: data.labels))
+      completion(makeEntry(at: Date(), place: data.place, prayers: data.prayers, labels: data.labels, extras: data.extras))
     } else {
       completion(sampleEntry())
     }
@@ -142,8 +151,10 @@ func buildTimeline(now: Date, data: PrayerData?) -> ([PrayerEntry], TimelineRelo
     return ([PrayerEntry(date: now, place: "", next: nil, day: [], labels: data?.labels ?? WidgetLabels())], .after(now.addingTimeInterval(3600)))
   }
   var dates = [now]
-  dates.append(contentsOf: data.prayers.map(\.date).filter { $0 > now }.prefix(10))
-  let entries = dates.map { makeEntry(at: $0, place: data.place, prayers: data.prayers, labels: data.labels) }
+  let fard = Array(data.prayers.map(\.date).filter { $0 > now }.prefix(10))
+  let last = fard.last ?? now
+  dates.append(contentsOf: (fard + data.extras.map(\.date).filter { $0 > now && $0 < last }).sorted())
+  let entries = dates.map { makeEntry(at: $0, place: data.place, prayers: data.prayers, labels: data.labels, extras: data.extras) }
   return (entries, .atEnd)
 }
 

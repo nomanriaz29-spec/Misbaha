@@ -78,6 +78,26 @@ struct WidgetSnapshot {
     let atAdhan = makeEntry(at: at(0, 15, 15), place: "Dubai", prayers: data.prayers)
     check(atAdhan.next?.name == "Maghrib", "exactly at Asr time the widget moves on to Maghrib")
 
+    // Ishraq (sunrise + 15) is "next" only between Fajr and Ishraq, and has no row in the list.
+    var ishDays: [[String: Any]] = []
+    for d in 0..<3 {
+      let t = base.map { at(d, $0.0, $0.1 + d).timeIntervalSince1970.rounded(.down) }
+      ishDays.append(["d": "day\(d)", "t": t, "x": at(d, 6, 45).timeIntervalSince1970.rounded(.down)])
+    }
+    let ishSuite = UserDefaults(suiteName: "ratb.widget.ishraq")!
+    ishSuite.set(String(data: try! JSONSerialization.data(withJSONObject: ["place": "Dubai", "days": ishDays, "labels": ["ishraq": "Ishraq"]]), encoding: .utf8)!, forKey: "prayers")
+    if let ish = loadPrayers(defaults: ishSuite) {
+      check(ish.extras.count == 3 && ish.prayers.count == 15, "reads Ishraq as an extra, not a sixth prayer")
+      let afterFajr = makeEntry(at: at(0, 5, 30), place: "Dubai", prayers: ish.prayers, extras: ish.extras)
+      check(afterFajr.next?.name == "Ishraq" && afterFajr.day.count == 5, "after Fajr the next is Ishraq; the list keeps five prayers")
+      let night = makeEntry(at: at(0, 3, 0), place: "Dubai", prayers: ish.prayers, extras: ish.extras)
+      check(night.next?.name == "Fajr", "before Fajr the next is still Fajr")
+      let morning = makeEntry(at: at(0, 7, 0), place: "Dubai", prayers: ish.prayers, extras: ish.extras)
+      check(morning.next?.name == "Dhuhr", "after Ishraq the next is Dhuhr")
+      let (tl, _) = buildTimeline(now: at(0, 5, 20), data: ish)
+      check(tl.contains { $0.date == at(0, 6, 45) }, "the timeline has an entry when Ishraq comes in")
+    } else { check(false, "reads data with Ishraq") }
+
     let (late, _) = buildTimeline(now: at(2, 23, 0), data: data)
     check(late.count == 1 && late[0].next == nil, "when the saved days run out it asks to open the app")
     let (none, nonePolicy) = buildTimeline(now: Date(), data: nil)
