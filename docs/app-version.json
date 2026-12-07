@@ -1,5 +1,13 @@
 {
   "_about": "Read by Ratb to tell people a newer version is out. Set 'latest' when a release goes live in that store. Set 'minimum' only to force an update (people below it can't dismiss the card). 'notes' is optional, one short line.",
-  "ios": { "latest": "1.0.2", "minimum": null, "notes": null },
-  "android": { "latest": "1.0.2", "minimum": null, "notes": null }
+  "ios": {
+    "latest": "1.0.4",
+    "minimum": null,
+    "notes": "Settings tab, a guided tour, volume-button counting in Pocket mode and jamaat times to the minute."
+  },
+  "android": {
+    "latest": "1.0.2",
+    "minimum": null,
+    "notes": null
+  }
 }
