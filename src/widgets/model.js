@@ -1,6 +1,7 @@
 // What the home-screen widgets show, worked out from the saved settings.
 // Pure functions (no React, no native modules) so they can be tested in Node.
 import { getTimes, PRAYER_KEYS, fmtTime } from '../lib/prayer';
+import { sunnahTimes } from '../lib/ishraq';
 import { toHijri, formatHijri } from '../lib/hijri';
 import { verseFor } from '../lib/verseOfDay';
 import { t, getLang, isRTL } from '../i18n';
@@ -19,11 +20,14 @@ export function prayerModel(settings, now = new Date()) {
   const list = PRAYER_KEYS.map((key) => ({ key, name: t('prayer.' + key), at: today[key], time: fmtTime(today[key]) }));
   let next = list.find((p) => p.at.getTime() > now.getTime());
   if (!next) next = { key: 'fajr', name: t('prayer.fajr'), at: tomorrow.fajr, time: fmtTime(tomorrow.fajr), tomorrow: true };
+  // Between Fajr and Ishraq the next one is Ishraq, when the user shows it (no row in the list).
+  const sn = settings.ishraq !== false ? sunnahTimes(today, settings) : null;
+  if (sn && now >= today.fajr && now < sn.ishraq) next = { key: 'ishraq', name: t('ishraq.name'), at: sn.ishraq, time: fmtTime(sn.ishraq), extra: true };
   return {
     place: settings.location.name || '',
     list,
     next,
-    nextKey: next.tomorrow ? null : next.key, // which row of today's list to highlight
+    nextKey: next.tomorrow || next.extra ? null : next.key, // which row of today's list to highlight
     hijri: formatHijri(toHijri(now, settings.hijriAdjust || 0), getLang()),
     rtl: isRTL(),
     lang: getLang(),

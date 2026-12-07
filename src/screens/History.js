@@ -5,6 +5,7 @@ import { dateKey, stats } from '../lib/history';
 import { labelFor, setName } from '../lib/recommend';
 import { t } from '../i18n';
 import SalahCard from '../components/SalahCard';
+import { isNaflDone, naflMonth } from '../lib/nafl';
 import { totals } from '../lib/qada';
 import { SETS } from '../data/adhkar';
 import { FONTS, FILL } from '../theme';
@@ -17,7 +18,7 @@ const DAYS = () => t('cal.days').split(','); // Sunday first
 const level = (n) => (n <= 0 ? 0 : n < 100 ? 1 : n < 300 ? 2 : 3);
 const LEVEL_OPACITY = [0, 0.28, 0.55, 0.9];
 
-export default function History({ visible, onClose, history, salah, onToggleSalah, settings, qada, onOpenQada, theme }) {
+export default function History({ visible, onClose, history, salah, onToggleSalah, nafl, onToggleNafl, settings, qada, onOpenQada, theme }) {
   const qt = qada ? totals(qada) : null;
   const today = new Date();
   const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
@@ -100,6 +101,24 @@ export default function History({ visible, onClose, history, salah, onToggleSala
         </View>
 
         {salah ? <SalahCard salah={salah} day={sel} onToggle={onToggleSalah} settings={settings} theme={theme} showStats={isToday} /> : null}
+        {onToggleNafl && settings?.ishraq !== false ? (
+          <Group label={t('ishraq.title')} theme={theme}>
+            {['ishraq', 'duha'].map((k, i) => {
+              const on = isNaflDone(nafl, sel, k);
+              const month = naflMonth(nafl, selDate)[k];
+              return (
+                <Pressable key={k} onPress={() => onToggleNafl(sel, k)} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
+                  style={[styles.row, { borderTopColor: theme.line, borderTopWidth: i ? 1 : 0 }]}>
+                  <Text style={[styles.rowT, { color: theme.fg, flex: 1 }]}>{t(k === 'ishraq' ? 'ishraq.name' : 'duha.name')}</Text>
+                  <Text style={[styles.rowV, { color: theme.muted, marginEnd: 10 }]}>{t('ishraq.month', { n: month })}</Text>
+                  <View style={[styles.naflTick, { borderColor: on ? theme.brass : theme.line, backgroundColor: on ? theme.brass : 'transparent' }]}>
+                    <Text style={{ color: theme.bg, fontSize: 12, fontFamily: FONTS.uiBold }}>{on ? '✓' : ''}</Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </Group>
+        ) : null}
         {onOpenQada && qt ? (
           <Pressable onPress={onOpenQada} accessibilityRole="button" style={({ pressed }) => [styles.row, styles.qada, { backgroundColor: theme.surface, borderColor: theme.line }, pressed && { opacity: 0.6 }]}>
             <View style={{ flex: 1 }}>
@@ -179,6 +198,7 @@ const styles = StyleSheet.create({
   dayTitle: { fontFamily: FONTS.numMed, fontSize: 21.5 },
   dayTotal: { fontFamily: FONTS.numMed, fontSize: 21.5, fontVariant: ['tabular-nums'] },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
+  naflTick: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   qada: { borderWidth: 1, borderRadius: 18 },
   rowT: { fontFamily: FONTS.ui, fontSize: 17 },
   rowV: { fontFamily: FONTS.uiBold, fontSize: 16, fontVariant: ['tabular-nums'] },

@@ -3,6 +3,8 @@ import { View, Text, Pressable, Switch, StyleSheet, ActivityIndicator, Linking, 
 import { openStore, CURRENT } from '../lib/appUpdate';
 import Sheet, { Group } from '../components/Sheet';
 import { getTimes, fmtTime, METHODS, PRAYERS, defaultsForCountry } from '../lib/prayer';
+import { sunnahTimes, ISHRAQ_MIN, ISHRAQ_MAX, ishraqMinutes } from '../lib/ishraq';
+import { isNaflDone } from '../lib/nafl';
 import { detectLocation, CITIES } from '../lib/location';
 import { DAILY } from '../data/adhkar';
 import { FONTS } from '../theme';
@@ -32,6 +34,10 @@ export function buildPlan(settings, now = new Date()) {
     const label = soundLabel(settings.alert?.sound || 'azan');
     enabled.forEach((p) => items.push({ at: tm[p.key], name: t('plan.prayer', { name: prayerName(p.key) }), sub: t('plan.alertSub', { sound: label }), open: 'set:salah' }));
   }
+  if (settings.ishraq !== false && settings.ishraqRemind) {
+    const sn = sunnahTimes(tm, settings);
+    if (sn) items.push({ at: sn.ishraq, name: t('n.ishraqTitle'), sub: t('ishraq.nowSub', { time: fmtTime(sn.duhaEnd) }), open: 'set:morning' });
+  }
   if (settings.daily) {
     DAILY.forEach((r) => {
       const at = new Date(now); at.setHours(r.hour, r.minute, 0, 0);
@@ -43,7 +49,7 @@ export function buildPlan(settings, now = new Date()) {
 
 // One component, two sheets: mode 'prayers' (today's times, ticks, today's reminders) and
 // mode 'settings' (mosque, location, calculation, alerts, reminders, calendar, widgets, language, help).
-export default function Schedule({ visible, onClose, onStart, settings, update, notifOn, onEnableNotifs, onLanguage, salah, onToggleSalah, onOpenMosque, onOpenSettings, onOpenGuide, onOpenHistory, mode = 'prayers', theme }) {
+export default function Schedule({ visible, onClose, onStart, settings, update, notifOn, onEnableNotifs, onLanguage, salah, onToggleSalah, nafl, onToggleNafl, onOpenMosque, onOpenSettings, onOpenGuide, onOpenHistory, mode = 'prayers', theme }) {
   const S = mode === 'settings';
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -71,6 +77,7 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
   };
 
   const times = useMemo(() => getTimes(settings.location, settings), [settings, visible]);
+  const sun = sunnahTimes(times, settings);
   const plan = useMemo(() => buildPlan(settings), [settings, visible, lang]);
   const now = Date.now();
   const next = plan.find((x) => x.at.getTime() > now);
@@ -147,6 +154,36 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
             );
           })}
         </View>
+        {settings.ishraq !== false && sun ? (
+          <View style={[styles.sunnah, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+              <Text style={{ color: theme.muted, fontSize: 12.5, fontFamily: FONTS.ui }}>☀  {t('ishraq.name')}</Text>
+              <Text style={{ color: theme.fg, fontSize: 16, fontFamily: FONTS.numMed, fontVariant: ['tabular-nums'] }}>{fmtTime(sun.ishraq)}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+              <Text style={{ color: theme.muted, fontSize: 12.5, fontFamily: FONTS.ui }}>{t('duha.name')}</Text>
+              <Text style={{ color: theme.fg, fontSize: 14, fontFamily: FONTS.ui }}>
+                {t('ishraq.until', { time: fmtTime(sun.duhaEnd) })}<Text style={{ color: theme.brass }}>{'  ·  ' + t('ishraq.best', { time: fmtTime(sun.best) })}</Text>
+              </Text>
+            </View>
+            {onToggleNafl ? (
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 2 }}>
+                {[['ishraq', sun.ishraq], ['duha', sun.ishraq]].map(([k, from]) => {
+                  const done = isNaflDone(nafl, today, k);
+                  const open = from <= new Date();
+                  return (
+                    <Pressable key={k} disabled={!open} onPress={() => onToggleNafl(today, k)} accessibilityRole="checkbox" accessibilityState={{ checked: done, disabled: !open }}
+                      style={[styles.naflPill, { borderColor: done ? theme.brass : theme.line, backgroundColor: done ? theme.brassSoft : 'transparent', opacity: open ? 1 : 0.4 }]}>
+                      <Text style={{ color: done ? theme.brass : theme.fg, fontSize: 14, fontFamily: FONTS.ui }}>{(done ? '✓ ' : '') + t(k === 'ishraq' ? 'ishraq.prayed' : 'duha.prayed')}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : null}
+            <Text style={{ color: theme.muted, fontSize: 13, fontFamily: FONTS.ui, lineHeight: 18 }}>{t('ishraq.hadith')}</Text>
+            <Text style={{ color: theme.brass, fontSize: 12, fontFamily: FONTS.ui }}>{t('ishraq.source')}</Text>
+          </View>
+        ) : null}
         <Text style={{ color: theme.muted, fontSize: 14, fontFamily: FONTS.ui, textAlign: 'center' }}>{hijriToday}</Text>
         {salah ? <Text style={{ color: theme.muted, fontSize: 13, fontFamily: FONTS.ui, textAlign: 'center' }}>{t('salah.tapHint')}</Text> : null}
       </View>}
@@ -290,6 +327,27 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
           <View style={{ flex: 1 }}><T>{t('calendar.ramadan')}</T><T style={{ color: theme.muted, fontSize: 14 }}>{t('calendar.ramadanSub')}</T></View>
           <Toggle value={settings.ramadan !== false} onChange={(v) => update({ ramadan: v })} />
         </Row>
+      </Group>
+
+      <Group label={t('ishraq.title')} theme={theme}>
+        <Row first>
+          <View style={{ flex: 1 }}><T>{t('ishraq.show')}</T><T style={{ color: theme.muted, fontSize: 14 }}>{t('ishraq.showSub')}</T></View>
+          <Toggle value={settings.ishraq !== false} onChange={(v) => update({ ishraq: v })} />
+        </Row>
+        {settings.ishraq !== false ? <>
+          <Row>
+            <View style={{ flex: 1 }}>
+              <T>{t('ishraq.minutes')}</T>
+              <T style={{ color: theme.muted, fontSize: 14 }}>{t('ishraq.minutesSub')}</T>
+            </View>
+            <Stepper value={ishraqMinutes(settings)} min={ISHRAQ_MIN} max={ISHRAQ_MAX} format={(v) => t('unit.min', { n: v })} label={t('ishraq.minutes')}
+              onChange={(v) => update({ ishraqMinutes: v })} />
+          </Row>
+          <Row>
+            <View style={{ flex: 1 }}><T>{t('ishraq.remind')}</T><T style={{ color: theme.muted, fontSize: 14 }}>{t('ishraq.remindSub')}</T></View>
+            <Toggle value={!!settings.ishraqRemind} onChange={(v) => update({ ishraqRemind: v })} />
+          </Row>
+        </> : null}
       </Group>
 
       <Group label={t('location.title')} theme={theme}>
@@ -441,6 +499,7 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
         <LinkRow label={t('settings.history')} onPress={onOpenHistory} />
         <LinkRow label={t('settings.rate')} onPress={openStore} />
         <LinkRow label={t('settings.share')} onPress={() => Share.share({ message: t('settings.shareMsg', { url: SHARE_URL }) }).catch(() => {})} />
+        <LinkRow label={t('settings.instagram')} sub="@ratbapp" onPress={openInstagram} />
         <LinkRow label={t('settings.privacy')} onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} />
       </Group>
 
@@ -452,12 +511,18 @@ export default function Schedule({ visible, onClose, onStart, settings, update, 
 }
 
 const SHARE_URL = 'https://apps.apple.com/app/id6832455721';
+const INSTAGRAM = 'ratbapp';
+// Opens the Instagram app on Ratb's profile, or the website when the app isn't installed.
+const openInstagram = () =>
+  Linking.openURL(`instagram://user?username=${INSTAGRAM}`).catch(() => Linking.openURL(`https://www.instagram.com/${INSTAGRAM}/`).catch(() => {}));
 const PRIVACY_URL = 'https://claude.ai/artifact/WLV9XEFtgNZDEq6s4YW1N3';
 
 const styles = StyleSheet.create({
   more: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1 },
   lbl: { fontFamily: FONTS.uiBold, fontSize: 13, letterSpacing: 1.2 },
   grid: { flexDirection: 'row', borderWidth: 1, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 4 },
+  sunnah: { borderWidth: 1, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, gap: 6 },
+  naflPill: { borderWidth: 1, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12 },
   cell: { flex: 1, alignItems: 'center', gap: 3 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
   opt: { paddingVertical: 12, paddingHorizontal: 22, borderTopWidth: 1 },

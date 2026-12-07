@@ -25,6 +25,10 @@ export const DEFAULT_SETTINGS = {
   ramadan: true, // suhoor reminders and iftar countdown in Ramadan
   verseEvery: 'day', // verse widget changes every 'day' or every 'hour'
   liveCountdown: false, // iPhone: countdown to the next prayer on the Lock Screen and in the Dynamic Island
+  ishraq: true, // show Ishraq & Duha times, and the 'sit until Ishraq' card after Fajr
+  ishraqMinutes: 15, // Ishraq starts this many minutes after sunrise (10-25)
+  ishraqRemind: false, // notification when Ishraq comes in
+  ishraqHidden: null, // date key of the day the Ishraq card was hidden
   guideSeen: false, // the feature tour was shown (or skipped)
   jamaatHidden: null, // time (ms) of the jamaat whose card was swiped away
   mosqueHint: true, // show the "Set your mosque" card on the counter until set or hidden
@@ -86,6 +90,10 @@ function cleanSettings(s) {
     ramadan: s.ramadan !== false,
     verseEvery: s.verseEvery === 'hour' ? 'hour' : 'day',
     liveCountdown: s.liveCountdown === true,
+    ishraq: s.ishraq !== false,
+    ishraqMinutes: Number.isInteger(s.ishraqMinutes) ? Math.max(10, Math.min(25, s.ishraqMinutes)) : 15,
+    ishraqRemind: s.ishraqRemind === true,
+    ishraqHidden: typeof s.ishraqHidden === 'string' ? s.ishraqHidden : null,
     guideSeen: s.guideSeen === true,
     jamaatHidden: Number.isFinite(s.jamaatHidden) ? s.jamaatHidden : null,
     mosqueHint: s.mosqueHint !== false,

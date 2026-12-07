@@ -8,6 +8,8 @@ import BeadRing from '../components/BeadRing';
 import PocketMode from '../components/PocketMode';
 import Tour from '../components/Tour';
 import { fmtTime, getTimes } from '../lib/prayer';
+import { ishraqPhase } from '../lib/ishraq';
+import { todayKey } from '../lib/storage';
 import { itemFor, labelFor, recommend, setName, duaField, dhikrMeaning, dhikrName, nameMeaning } from '../lib/recommend';
 import { toHijri, formatHijri, isRamadan } from '../lib/hijri';
 import { t, getLang, isRTL } from '../i18n';
@@ -29,7 +31,7 @@ const until = (ms) => {
   return m >= 60 ? t('time.hm', { h: Math.floor(m / 60), m: m % 60 }) : t('time.m', { m });
 };
 
-export default function Counter({ theme, progress, setProgress, settings, next, jamaat, onOpenMosque, onHideJamaat, onChoose, onOpenLibrary, onOpenDuas, onOpenSchedule, onOpenQibla, onOpenHistory, onOpenQuran, onOpenSettings, tour, onTourEnd }) {
+export default function Counter({ theme, progress, setProgress, settings, next, jamaat, onOpenMosque, onHideJamaat, onHideIshraq, onChoose, onOpenLibrary, onOpenDuas, onOpenSchedule, onOpenQibla, onOpenHistory, onOpenQuran, onOpenSettings, tour, onTourEnd }) {
   useKeepAwake();
   const { width, height } = useWindowDimensions();
   const baseRing = Math.min(width * 0.74, 290, height * 0.32);
@@ -115,6 +117,12 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
     }
   }
 
+  // After Fajr: "Sit until Ishraq", then "Sun is rising", then "Ishraq time".
+  let ishraq = null;
+  if (settings.ishraq !== false && settings.location && settings.ishraqHidden !== todayKey()) {
+    ishraq = ishraqPhase(getTimes(settings.location, settings, now), settings, now);
+  }
+
   const T = k.target;
   const allNames = k.type === 'set' && k.id === 'names'; // 99 one-tap steps: show progress through the whole list
   const namesDone = allNames ? k.step + Math.min(k.c, 1) : 0;
@@ -181,6 +189,27 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
             ) : null}
           </Pressable>
         </Animated.View>
+      ) : null}
+
+      {ishraq ? (
+        <Pressable onPress={ishraq.phase === 'now' ? onOpenSchedule : () => onChoose && onChoose('set:morning')} accessibilityRole="button"
+          style={({ pressed }) => [styles.jamaat, { backgroundColor: ishraq.phase === 'now' ? theme.brassSoft : theme.surface, borderColor: ishraq.phase === 'now' ? theme.brass : theme.line }, pressed && { opacity: 0.6 }]}>
+          <Text style={{ fontSize: 18 }}>{ishraq.phase === 'sit' ? '🌅' : '☀️'}</Text>
+          <View style={{ flex: 1 }}>
+            <Text numberOfLines={1} style={[styles.jamaatT, { color: theme.fg }]}>
+              {ishraq.phase === 'sit' ? t('ishraq.sit', { time: fmtTime(ishraq.at) }) : ishraq.phase === 'rising' ? t('ishraq.rising', { time: fmtTime(ishraq.at) }) : t('ishraq.now')}
+              {ishraq.phase !== 'now' ? <Text style={{ color: theme.brass }}>{'  ' + t('jamaatCard.in', { in: until(ishraq.at - now) })}</Text> : null}
+            </Text>
+            <Text numberOfLines={1} style={[styles.small, { color: theme.muted, fontSize: 13 }]}>
+              {ishraq.phase === 'sit' ? t('ishraq.sitSub') : ishraq.phase === 'rising' ? t('ishraq.risingSub') : t('ishraq.nowSub', { time: fmtTime(ishraq.end) })}
+            </Text>
+          </View>
+          {onHideIshraq ? (
+            <Pressable onPress={onHideIshraq} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('ishraq.hide')} style={styles.jamaatX}>
+              <Text style={{ color: theme.muted, fontSize: 20, lineHeight: 22 }}>×</Text>
+            </Pressable>
+          ) : null}
+        </Pressable>
       ) : null}
 
       {ramadan && (
