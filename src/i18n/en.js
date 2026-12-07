@@ -391,7 +391,7 @@ export default {
   'share.after': '{n} min after azan',
   'share.today': '(today {time})',
   'share.open': 'Add these times to Ratb:',
-  'share.button': 'Share this timetable',
+  'share.timetable': 'Share this timetable',
   'share.sub': 'Send these jamaat times to family, friends or your mosque’s WhatsApp group. They can add them to Ratb in one tap.',
   'share.importTitle': 'Got a timetable from someone?',
   'share.importPh': 'Paste the message or link here',
