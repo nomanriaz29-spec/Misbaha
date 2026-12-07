@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { getTimes, PRAYERS } from './prayer';
+import { sunnahTimes } from './ishraq';
 import { DAILY } from '../data/adhkar';
 import { updateWidget } from './widget';
 import { toHijri, isRamadan } from './hijri';
@@ -137,7 +138,8 @@ async function scheduleAll(settings) {
   const ramadanSoon = ramadanOn && [0, 3, 6].some((d) => isRamadan(toHijri(new Date(Date.now() + d * DAY), adjust)));
   const mosque = settings.mosque;
   const jamaatOn = !!(mosque && mosque.remind > 0);
-  const perDay = enabled.length * (alertOn ? 2 : 1) + (jamaatOn ? enabled.length : 0) + (ramadanSoon ? 1 : 0);
+  const ishraqOn = settings.ishraq !== false && !!settings.ishraqRemind;
+  const perDay = enabled.length * (alertOn ? 2 : 1) + (jamaatOn ? enabled.length : 0) + (ramadanSoon ? 1 : 0) + (ishraqOn ? 1 : 0);
   const days = perDay ? Math.max(2, Math.min(7, Math.floor((IOS_PENDING_LIMIT - fixed) / perDay))) : 7;
 
   for (let d = 0; d < days; d++) {
@@ -146,6 +148,14 @@ async function scheduleAll(settings) {
     day.setDate(day.getDate() + d);
     const times = getTimes(settings.location, settings, day);
     const jt = jamaatOn ? jamaatTimes(settings, day) : null;
+    // Ishraq: the sun has risen a spear's length.
+    const sn = ishraqOn ? sunnahTimes(times, settings) : null;
+    if (sn && sn.ishraq.getTime() > now + 30 * 1000) {
+      if (await add({
+        content: { title: t('n.ishraqTitle'), body: t('n.ishraqBody', { time: fmtTime(sn.duhaEnd) }), data: { open: 'set:morning' }, sound: 'default' },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: sn.ishraq, channelId: CHANNEL },
+      }, sn.ishraq)) count++;
+    }
     for (const p of enabled) {
       // Reminder before jamaat at the user's mosque.
       if (jt) {

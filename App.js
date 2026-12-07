@@ -334,6 +334,7 @@ export default function App() {
         jamaat={jamaat}
         onOpenMosque={() => openMosque(null)}
         onHideJamaat={hideJamaat}
+        onHideIshraq={() => update({ ishraqHidden: todayKey() })}
         onOpenLibrary={() => setSheet('lib')}
         onChoose={choose}
         onOpenDuas={() => setSheet('duas')}

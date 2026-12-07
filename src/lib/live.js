@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import { getTimes, PRAYER_KEYS } from './prayer';
+import { sunnahTimes } from './ishraq';
 import { t, isRTL } from '../i18n';
 import { syncLive, handOverLive } from '../../modules/ratb-live';
 
@@ -26,6 +27,9 @@ export function upcomingPrayers(settings, now = new Date(), hours = 24) {
       const at = tm[k].getTime();
       if (at > from && at <= to) out.push({ at: Math.floor(at / 1000), key: k, name: t('prayer.' + k) });
     }
+    // Ishraq too, when the user shows it: the countdown then runs from just before sunrise.
+    const sn = settings.ishraq !== false ? sunnahTimes(tm, settings) : null;
+    if (sn && sn.ishraq.getTime() > from && sn.ishraq.getTime() <= to) out.push({ at: Math.floor(sn.ishraq.getTime() / 1000), key: 'ishraq', name: t('ishraq.name') });
   }
   return out.sort((a, b) => a.at - b.at);
 }
