@@ -227,7 +227,7 @@ export default function Mosque({ visible, onClose, settings, update, incoming, o
             <Row theme={theme} first style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
               <T theme={theme} style={{ color: theme.muted, fontSize: 14, lineHeight: 20 }}>{t('share.sub')}</T>
               <Pressable onPress={share} accessibilityRole="button" style={[styles.primary, { backgroundColor: theme.brass }]}>
-                <Text style={{ color: theme.bg, fontFamily: FONTS.uiBold, fontSize: 16 }}>{t('share.button')}</Text>
+                <Text style={{ color: theme.bg, fontFamily: FONTS.uiBold, fontSize: 16 }}>{t('share.timetable')}</Text>
               </Pressable>
             </Row>
           </Group>
