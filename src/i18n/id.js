@@ -251,7 +251,7 @@ export default {
   'quran.trPick': 'Pilih terjemahan',
   'quran.textSize': 'Ukuran teks',
   'quran.nextSurah': 'Berikutnya: {name} ›',
-  'quran.credit': 'Teks Arab: Tanzil Project (tanzil.net). Indonesia: Kementerian Agama RI. Inggris: Pickthall. Urdu: Fateh Muhammad Jalandhry. Turki: Diyanet İşleri. Bengali: Muhiuddin Khan. Prancis: Muhammad Hamidullah.',
+  'quran.credit': 'Teks Arab: Tanzil Project (tanzil.net). Indonesia: Kementerian Agama RI. Inggris: Saheeh International. Urdu: Fateh Muhammad Jalandhry. Turki: Diyanet İşleri. Bengali: Muhiuddin Khan. Prancis: Muhammad Hamidullah.',
 
   'n.timeFor': 'Waktunya {name}',
   'n.timeBody': 'Sudah masuk waktu {name} di {place}.',

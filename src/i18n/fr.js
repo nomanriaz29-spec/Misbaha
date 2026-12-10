@@ -255,7 +255,7 @@ export default {
   'quran.trPick': 'Choisir la traduction',
   'quran.textSize': 'Taille du texte',
   'quran.nextSurah': 'Suivante : {name} ›',
-  'quran.credit': 'Texte arabe : Tanzil Project (tanzil.net). Français : Muhammad Hamidullah. Anglais : Pickthall. Ourdou : Fateh Muhammad Jalandhry. Indonésien : ministère des Affaires religieuses. Turc : Diyanet İşleri. Bengali : Muhiuddin Khan.',
+  'quran.credit': 'Texte arabe : Tanzil Project (tanzil.net). Français : Muhammad Hamidullah. Anglais : Saheeh International. Ourdou : Fateh Muhammad Jalandhry. Indonésien : ministère des Affaires religieuses. Turc : Diyanet İşleri. Bengali : Muhiuddin Khan.',
 
   'n.timeFor': 'C’est l’heure de {name}',
   'n.timeBody': 'C’est l’heure de {name} à {place}.',

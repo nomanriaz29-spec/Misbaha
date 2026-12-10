@@ -39,7 +39,7 @@ TASBEEH
 
 ALSO INCLUDED
 • Prayer times calculated on your phone for where you are, with the azan
-• Full Quran with English (Pickthall) or Urdu (Jalandhry) translation, offline
+• Full Quran with English (Saheeh International) or Urdu (Jalandhry) translation, offline
 • Home and Lock Screen widgets: prayer times, jamaat, a daily verse, the salah tracker
 • Hijri calendar, Ramadan suhoor and iftar countdown, Qibla compass
 • Fully in English, Arabic and Urdu, including right-to-left layouts

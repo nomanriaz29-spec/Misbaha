@@ -91,7 +91,7 @@ struct VerseEntry: TimelineEntry {
 
 let sampleVerse = Verse(
   day: "", surah: 94, ayah: 6, arabic: "إِنَّ مَعَ الْعُسْرِ يُسْرًا",
-  translation: "Lo! with hardship goeth ease", ref: "Ash-Sharh 94:6")
+  translation: "Indeed, with hardship [will be] ease.", ref: "Ash-Sharh 94:6")
 
 // One entry per verse from now on, each starting at its saved time (midnight, or each hour in
 // hourly mode). At most 48 entries per timeline; WidgetKit asks again when they run out.

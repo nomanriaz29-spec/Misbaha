@@ -257,7 +257,7 @@ export default {
   'quran.trPick': 'Choose translation',
   'quran.textSize': 'Text size',
   'quran.nextSurah': 'Next: {name} ›',
-  'quran.credit': 'Arabic text: Tanzil Project (tanzil.net). English: Pickthall. Urdu: Fateh Muhammad Jalandhry. Indonesian: Ministry of Religious Affairs. Turkish: Diyanet İşleri. Bengali: Muhiuddin Khan. French: Muhammad Hamidullah.',
+  'quran.credit': 'Arabic text: Tanzil Project (tanzil.net). English: Saheeh International. Urdu: Fateh Muhammad Jalandhry. Indonesian: Ministry of Religious Affairs. Turkish: Diyanet İşleri. Bengali: Muhiuddin Khan. French: Muhammad Hamidullah.',
 
   'n.timeFor': 'Time for {name}',
   'n.timeBody': "It's {name} time in {place}.",
