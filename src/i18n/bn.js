@@ -251,7 +251,7 @@ export default {
   'quran.trPick': 'অনুবাদ বেছে নিন',
   'quran.textSize': 'লেখার আকার',
   'quran.nextSurah': 'পরবর্তী: {name} ›',
-  'quran.credit': 'আরবি পাঠ: Tanzil Project (tanzil.net)। বাংলা: মুহিউদ্দীন খান। ইংরেজি: Pickthall। উর্দু: ফতেহ মুহাম্মদ জালন্ধরি। ইন্দোনেশীয়: ধর্ম মন্ত্রণালয়। তুর্কি: Diyanet İşleri। ফরাসি: মুহাম্মদ হামিদুল্লাহ।',
+  'quran.credit': 'আরবি পাঠ: Tanzil Project (tanzil.net)। বাংলা: মুহিউদ্দীন খান। ইংরেজি: Saheeh International। উর্দু: ফতেহ মুহাম্মদ জালন্ধরি। ইন্দোনেশীয়: ধর্ম মন্ত্রণালয়। তুর্কি: Diyanet İşleri। ফরাসি: মুহাম্মদ হামিদুল্লাহ।',
 
   'n.timeFor': '{name}-এর সময়',
   'n.timeBody': '{place}-এ এখন {name}-এর সময়।',

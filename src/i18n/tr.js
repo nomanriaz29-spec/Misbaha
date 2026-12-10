@@ -251,7 +251,7 @@ export default {
   'quran.trPick': 'Meal seç',
   'quran.textSize': 'Yazı boyutu',
   'quran.nextSurah': 'Sonraki: {name} ›',
-  'quran.credit': 'Arapça metin: Tanzil Project (tanzil.net). Türkçe: Diyanet İşleri. İngilizce: Pickthall. Urduca: Fateh Muhammad Jalandhry. Endonezce: Din İşleri Bakanlığı. Bengalce: Muhiuddin Khan. Fransızca: Muhammad Hamidullah.',
+  'quran.credit': 'Arapça metin: Tanzil Project (tanzil.net). Türkçe: Diyanet İşleri. İngilizce: Saheeh International. Urduca: Fateh Muhammad Jalandhry. Endonezce: Din İşleri Bakanlığı. Bengalce: Muhiuddin Khan. Fransızca: Muhammad Hamidullah.',
 
   'n.timeFor': '{name} vakti',
   'n.timeBody': '{place} için {name} vakti girdi.',

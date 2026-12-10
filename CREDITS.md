@@ -24,11 +24,12 @@ Prayer times are calculated with [adhan-js](https://github.com/batoulapps/adhan-
 
 ## Quran text and translations
 
-`src/data/quran/` holds the Quran text and two translations, taken from the [Tanzil Project](https://tanzil.net) through [fawazahmed0/quran-api](https://github.com/fawazahmed0/quran-api) (public domain packaging):
+`src/data/quran/` holds the Quran text and six translations, downloaded verbatim from the [Tanzil Project](https://tanzil.net) on 11 December 2026 and checked verse by verse against those files:
 
-- **Arabic text:** Tanzil Quran Text (Simple), Copyright (C) 2007-2026 Tanzil Project. Tanzil's terms allow verbatim copies with this credit and a link to tanzil.net; the text must not be changed. The app only moves the Bismillah from the start of verse 1 into each surah's heading (it is still shown, unchanged), as Tanzil's own apps do.
-- **English:** Mohammed Marmaduke Pickthall, *The Meaning of the Glorious Quran* (1930), via Tanzil.
+- **Arabic text:** Tanzil Quran Text (Simple Plain, with pause, sajdah and rub el hizb marks), Copyright (C) 2007-2026 Tanzil Project. Tanzil's terms allow verbatim copies with this credit and a link to tanzil.net; the text must not be changed. The app only moves the Bismillah from the start of verse 1 into each surah's heading (it is still shown, unchanged), as Tanzil's own apps do.
+- **English:** Saheeh International, via Tanzil.
 - **Urdu:** Fateh Muhammad Jalandhry, via Tanzil.
+- **Indonesian:** Ministry of Religious Affairs (id.indonesian); **Turkish:** Diyanet İşleri (tr.diyanet); **Bengali:** Muhiuddin Khan (bn.bengali); **French:** Muhammad Hamidullah (fr.hamidullah); all via Tanzil, unchanged.
 
 Tanzil translations are provided for non-commercial use. Ratb is free with no ads or purchases; if that ever changes, check these terms again.
 
