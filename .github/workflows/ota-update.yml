@@ -1,0 +1,46 @@
+# Sends a JS/data-only update to phones that already have the app (no App Store review).
+# Run it from GitHub: Actions tab -> "OTA update" -> Run workflow (works in the GitHub phone app too).
+# Needs the EXPO_TOKEN secret (same one the TestFlight workflow uses).
+name: OTA update
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch to publish (ota-1.0.4 for the version in the App Store now)
+        default: ota-1.0.4
+      message:
+        description: What changed
+        default: Quran texts verbatim from Tanzil; English is now Saheeh International
+
+concurrency:
+  group: ota-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the Expo token is set
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Add the EXPO_TOKEN secret: GitHub repo -> Settings -> Secrets and variables -> Actions -> New repository secret."
+            exit 1
+          fi
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Install packages (exactly as locked, so the runtime fingerprint matches the store build)
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - name: Publish the update
+        run: eas update --channel production --message "${{ inputs.message }}" --non-interactive
