@@ -181,6 +181,7 @@ export default {
   'history.nextMonth': 'Sonraki ay',
   'history.less': 'Az',
   'history.more': 'Çok',
+  'history.allFive': '5 vakit tamam',
   'history.today': 'Bugün',
   'history.ofFive': '{n}/5',
   'history.done': 'Tamamlanan',

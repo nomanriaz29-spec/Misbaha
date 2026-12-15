@@ -185,6 +185,7 @@ export default {
   'history.nextMonth': 'Next month',
   'history.less': 'Less',
   'history.more': 'More',
+  'history.allFive': 'All 5 prayers',
   'history.today': 'Today',
   'history.ofFive': '{n} of 5',
   'history.done': 'Done',

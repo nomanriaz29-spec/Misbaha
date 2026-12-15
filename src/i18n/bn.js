@@ -181,6 +181,7 @@ export default {
   'history.nextMonth': 'পরের মাস',
   'history.less': 'কম',
   'history.more': 'বেশি',
+  'history.allFive': 'পাঁচ ওয়াক্ত পূর্ণ',
   'history.today': 'আজ',
   'history.ofFive': '5-এর মধ্যে {n}',
   'history.done': 'সম্পন্ন',
