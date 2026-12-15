@@ -7,6 +7,7 @@ import { t } from '../i18n';
 import SalahCard from '../components/SalahCard';
 import { isNaflDone, naflMonth } from '../lib/nafl';
 import { totals } from '../lib/qada';
+import { prayedCount } from '../lib/salah';
 import { SETS } from '../data/adhkar';
 import { FONTS, FILL } from '../theme';
 
@@ -17,6 +18,8 @@ const DAYS = () => t('cal.days').split(','); // Sunday first
 // Shade a day by how much tasbeeh was done.
 const level = (n) => (n <= 0 ? 0 : n < 100 ? 1 : n < 300 ? 2 : 3);
 const LEVEL_OPACITY = [0, 0.28, 0.55, 0.9];
+// Days with all five prayers ticked get a gold ring and a star.
+const gold = (theme) => (theme.dark ? '#F4C542' : '#C99A10');
 
 export default function History({ visible, onClose, history, salah, onToggleSalah, nafl, onToggleNafl, settings, qada, onOpenQada, theme }) {
   const qt = qada ? totals(qada) : null;
@@ -70,12 +73,17 @@ export default function History({ visible, onClose, history, salah, onToggleSala
             if (!d) return <View key={i} style={styles.cell} />;
             const k = dateKey(d), n = history[k]?.total || 0, lv = level(n), future = isFuture(d);
             const selected = k === sel, todayCell = k === dateKey(today);
+            const all5 = !future && salah && prayedCount(salah, k) === 5;
             return (
               <Pressable key={i} disabled={future} onPress={() => setSel(k)} style={styles.cell}
-                accessibilityLabel={`${d.getDate()} ${MONTHS()[d.getMonth()]}, ${n}`}>
-                <View style={[styles.dayBox, { borderColor: selected ? theme.fg : todayCell ? theme.brass : 'transparent' }]}>
+                accessibilityLabel={`${d.getDate()} ${MONTHS()[d.getMonth()]}, ${n}${all5 ? ', ' + t('history.allFive') : ''}`}>
+                <View style={[styles.dayBox, all5 && styles.all5Box, {
+                  borderColor: selected ? theme.fg : all5 ? gold(theme) : todayCell ? theme.brass : 'transparent',
+                  backgroundColor: all5 ? gold(theme) + '22' : 'transparent',
+                }]}>
                   {lv > 0 && <View style={[FILL, { backgroundColor: theme.brass, opacity: LEVEL_OPACITY[lv], borderRadius: 9 }]} />}
-                  <Text style={{ fontFamily: FONTS.ui, fontSize: 15, color: future ? theme.line : lv >= 2 ? theme.bg : theme.fg, fontVariant: ['tabular-nums'] }}>{d.getDate()}</Text>
+                  <Text style={{ fontFamily: all5 ? FONTS.uiBold : FONTS.ui, fontSize: 15, color: future ? theme.line : lv >= 2 ? theme.bg : all5 && lv === 0 ? gold(theme) : theme.fg, fontVariant: ['tabular-nums'] }}>{d.getDate()}</Text>
+                  {all5 && <Text style={[styles.star, { color: lv >= 2 ? theme.bg : gold(theme) }]}>✦</Text>}
                 </View>
               </Pressable>
             );
@@ -90,6 +98,12 @@ export default function History({ visible, onClose, history, salah, onToggleSala
           ))}
           <Text style={[styles.lg, { color: theme.muted }]}>{t('history.more')}</Text>
         </View>
+        {salah ? (
+          <View style={styles.legend}>
+            <View style={[styles.sw, styles.all5Sw, { borderColor: gold(theme), backgroundColor: gold(theme) + '22' }]} />
+            <Text style={[styles.lg, { color: theme.muted }]}>✦ {t('history.allFive')}</Text>
+          </View>
+        ) : null}
       </View>
 
       <View style={{ gap: 8 }}>
@@ -194,6 +208,9 @@ const styles = StyleSheet.create({
   legend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
   lg: { fontFamily: FONTS.ui, fontSize: 12.5 },
   sw: { width: 12, height: 12, borderRadius: 3, borderWidth: 1, overflow: 'hidden' },
+  all5Box: { borderWidth: 2 },
+  all5Sw: { borderWidth: 1.5 },
+  star: { position: 'absolute', top: 2, right: 4, fontSize: 10 },
   dayHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   dayTitle: { fontFamily: FONTS.numMed, fontSize: 21.5 },
   dayTotal: { fontFamily: FONTS.numMed, fontSize: 21.5, fontVariant: ['tabular-nums'] },

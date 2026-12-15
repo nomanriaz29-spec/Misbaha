@@ -181,6 +181,7 @@ export default {
   'history.nextMonth': 'Bulan berikutnya',
   'history.less': 'Sedikit',
   'history.more': 'Banyak',
+  'history.allFive': 'Lengkap 5 waktu',
   'history.today': 'Hari ini',
   'history.ofFive': '{n} dari 5',
   'history.done': 'Selesai',

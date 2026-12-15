@@ -181,6 +181,7 @@ export default {
   'history.nextMonth': 'الشهر التالي',
   'history.less': 'أقل',
   'history.more': 'أكثر',
+  'history.allFive': 'الصلوات الخمس',
   'history.today': 'اليوم',
   'history.ofFive': '{n} من ٥',
   'history.done': 'تم',

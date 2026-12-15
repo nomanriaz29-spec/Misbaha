@@ -184,6 +184,7 @@ export default {
   'history.nextMonth': 'Mois suivant',
   'history.less': 'Moins',
   'history.more': 'Plus',
+  'history.allFive': 'Les 5 prières',
   'history.today': 'Aujourd’hui',
   'history.ofFive': '{n} sur 5',
   'history.done': 'Terminés',

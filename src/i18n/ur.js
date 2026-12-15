@@ -181,6 +181,7 @@ export default {
   'history.nextMonth': 'اگلا مہینہ',
   'history.less': 'کم',
   'history.more': 'زیادہ',
+  'history.allFive': 'پانچوں نمازیں',
   'history.today': 'آج',
   'history.ofFive': '۵ میں سے {n}',
   'history.done': 'مکمل',
