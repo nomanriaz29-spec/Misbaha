@@ -2,7 +2,7 @@
   "expo": {
     "name": "Ratb",
     "slug": "misbaha",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "runtimeVersion": {
       "policy": "fingerprint"
     },
@@ -55,6 +55,14 @@
     },
     "plugins": [
       "expo-sharing",
+      [
+        "expo-audio",
+        {
+          "enableBackgroundPlayback": true,
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
       [
         "expo-location",
         {

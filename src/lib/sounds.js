@@ -27,6 +27,7 @@ export function stopSound() {
 export async function playSound(kind, onEnd) {
   stopSound();
   if (!audio || !SOUND_FILES[kind]) return false;
+  try { require('./recitation').pauseForOtherSound(); } catch (e) {}
   try {
     await audio.setAudioModeAsync({ playsInSilentMode: true });
     player = audio.createAudioPlayer(SOUND_FILES[kind]);

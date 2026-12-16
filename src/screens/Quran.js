@@ -5,6 +5,8 @@ import { surahInfo, arabic, translation, arabicNumber, BISMILLAH, hasBismillahHe
 import { t, getLang } from '../i18n';
 import VerseCard from '../components/VerseCard';
 import { FONTS } from '../theme';
+import RecitePlayer, { useRecitation } from '../components/RecitePlayer';
+import { play as recite, toggle as toggleRecite, isAvailable as canRecite, canSaveOffline, isSurahSaved, saveSurah, removeSurah } from '../lib/recitation';
 
 const SIZES = [0.85, 1, 1.2, 1.4];
 // Translations named in their own language in the menu, whatever the app language.
@@ -67,7 +69,7 @@ export default function Quran({ visible, onClose, openSurah, theme }) {
               data={filtered}
               keyExtractor={(n) => String(n)}
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 40, gap: 0 }}
+              contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 110, gap: 0 }}
               ListHeaderComponent={
                 <View style={{ gap: 10, marginBottom: 12 }}>
                   {state?.last && (
@@ -124,6 +126,7 @@ export default function Quran({ visible, onClose, openSurah, theme }) {
             onNext={surah < 114 ? () => open(surah + 1) : null}
           />
         )}
+        <RecitePlayer theme={theme} onOpen={(s, a) => { if (s !== surah) open(s, a); }} />
       </SafeAreaView>
     </Modal>
   );
@@ -144,6 +147,37 @@ function Reader({ surah, startAyah, state, update, lang, theme, listRef, selecte
   const scale = state.size || 1;
   const data = useMemo(() => ar.map((text, i) => ({ a: i + 1, text })), [ar]);
   const lastSaved = useRef(0);
+  const rs = useRecitation();
+  const nowA = rs && rs.active && rs.s === surah ? rs.a : null;
+  const dragAt = useRef(0);
+  const [offline, setOffline] = useState(() => (canSaveOffline() ? (isSurahSaved(surah) ? 'saved' : 'none') : 'off'));
+  const [pct, setPct] = useState(0);
+  const [msg, setMsg] = useState(null);
+
+  // Follow along: keep the verse being recited in view, unless the reader scrolled in the last few seconds.
+  useEffect(() => {
+    if (!nowA || Date.now() - dragAt.current < 4000) return;
+    listRef.current?.scrollToIndex({ index: Math.min(nowA - 1, data.length - 1), animated: true, viewPosition: 0.2 });
+  }, [nowA]);
+  useEffect(() => { if (rs?.error) setMsg(t('audio.error')); }, [rs?.error]);
+
+  const listen = () => {
+    if (rs && rs.active && rs.s === surah) return toggleRecite();
+    const from = selected || (state.last && state.last.s === surah ? state.last.a : 1);
+    setMsg(null);
+    recite(surah, from);
+  };
+  const save = async () => {
+    if (offline === 'saving') return;
+    setMsg(null); setOffline('saving'); setPct(0);
+    try {
+      const ok = await saveSurah(surah, (d, n) => setPct(Math.round((d / n) * 100)));
+      setOffline(ok ? 'saved' : 'none');
+    } catch (e) {
+      setOffline('none'); setMsg(t('audio.saveFail'));
+    }
+  };
+  const unsave = () => { removeSurah(surah); setOffline('none'); };
 
   useEffect(() => {
     if (startAyah > 1) setTimeout(() => listRef.current?.scrollToIndex({ index: Math.min(startAyah - 1, data.length - 1), animated: false, viewPosition: 0 }), 50);
@@ -168,6 +202,12 @@ function Reader({ surah, startAyah, state, update, lang, theme, listRef, selecte
           <Text style={{ color: theme.fg, fontFamily: FONTS.ui, fontSize: 15 }}>‹ {t('quran.surahs')}</Text>
         </Pressable>
         <View style={{ flexDirection: 'row', gap: 8 }}>
+          {canRecite() && (
+            <Pressable onPress={listen} accessibilityRole="button" accessibilityLabel={nowA && rs.playing ? t('audio.pause') : t('audio.listen')}
+              style={[styles.pill, { borderColor: nowA ? theme.brass : theme.line }, nowA && { backgroundColor: theme.brassSoft }]}>
+              <Text style={{ color: theme.fg, fontFamily: FONTS.ui, fontSize: 15 }}>{nowA && rs.playing ? '❚❚' : '▶'} {nowA && rs.playing ? t('audio.pause') : t('audio.listen')}</Text>
+            </Pressable>
+          )}
           <Pressable ref={trBtn} onPress={openMenu} accessibilityRole="button" accessibilityLabel={t('quran.trPick')}
             style={[styles.pill, { borderColor: mode !== 'off' ? theme.brass : theme.line }, mode !== 'off' && { backgroundColor: theme.brassSoft }]}>
             <Text style={{ color: theme.fg, fontFamily: FONTS.ui, fontSize: 15 }}>{trText(mode)} ▾</Text>
@@ -198,9 +238,10 @@ function Reader({ surah, startAyah, state, update, lang, theme, listRef, selecte
         keyExtractor={(v) => String(v.a)}
         onViewableItemsChanged={onViewable}
         viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
+        onScrollBeginDrag={() => { dragAt.current = Date.now(); }}
         onScrollToIndexFailed={(e) => setTimeout(() => listRef.current?.scrollToIndex({ index: e.index, animated: false }), 200)}
         initialNumToRender={Math.min(data.length, Math.max(12, startAyah + 4))}
-        contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 60 }}
+        contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 120 }}
         ListHeaderComponent={
           <View style={styles.surahHead}>
             <Text style={[styles.surahTitleAr, { color: theme.fg }]}>{info.ar}</Text>
@@ -209,15 +250,35 @@ function Reader({ surah, startAyah, state, update, lang, theme, listRef, selecte
               {t(info.place === 'M' ? 'quran.makki' : 'quran.madani')} · {t('quran.verses', { n: info.verses })} · {t('quran.juz', { n: info.juz })}
             </Text>
             <Text style={{ color: theme.muted, fontFamily: FONTS.ui, fontSize: 12.5, opacity: 0.8 }}>{t('quran.shareHint')}</Text>
+            {canRecite() && offline !== 'off' && (
+              <View style={styles.offRow}>
+                {offline === 'saved' ? (
+                  <>
+                    <Text style={{ color: theme.muted, fontFamily: FONTS.ui, fontSize: 13.5 }}>✓ {t('audio.saved')}</Text>
+                    <Pressable onPress={unsave} hitSlop={8} accessibilityRole="button">
+                      <Text style={{ color: theme.fg, fontFamily: FONTS.uiBold, fontSize: 13.5 }}>{t('audio.remove')}</Text>
+                    </Pressable>
+                  </>
+                ) : (
+                  <Pressable onPress={save} hitSlop={8} accessibilityRole="button" disabled={offline === 'saving'}>
+                    <Text style={{ color: offline === 'saving' ? theme.muted : theme.fg, fontFamily: FONTS.uiBold, fontSize: 13.5 }}>
+                      {offline === 'saving' ? t('audio.saving', { p: pct }) : '⤓ ' + t('audio.save')}
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
+            )}
+            {msg ? <Text style={{ color: theme.brass, fontFamily: FONTS.ui, fontSize: 13, textAlign: 'center' }}>{msg}</Text> : null}
             {hasBismillahHeader(surah) && <Text style={[styles.bismillah, { color: theme.brass }]}>{BISMILLAH}</Text>}
           </View>
         }
         renderItem={({ item }) => {
           const marked = isMarked(surah, item.a);
           const sel = selected === item.a;
+          const now = nowA === item.a;
           return (
             <Pressable onPress={() => setSelected(sel ? null : item.a)} onLongPress={() => setShareAyah(item.a)} delayLongPress={350}
-              style={[styles.ayah, { borderBottomColor: theme.line }, sel && { backgroundColor: theme.surface }]}>
+              style={[styles.ayah, { borderBottomColor: theme.line }, sel && { backgroundColor: theme.surface }, now && { backgroundColor: theme.brassSoft, borderLeftWidth: 3, borderLeftColor: theme.brass, paddingLeft: 8 }]}>
               <Text style={[styles.ayahAr, { color: theme.fg, fontSize: 27 * scale, lineHeight: 52 * scale }]}>
                 {item.text} <Text style={{ color: theme.brass }}>﴿{arabicNumber(item.a)}﴾</Text>
               </Text>
@@ -234,6 +295,11 @@ function Reader({ surah, startAyah, state, update, lang, theme, listRef, selecte
                 <View style={styles.ayahTools}>
                   <Text style={{ color: theme.muted, fontFamily: FONTS.ui, fontSize: 13 }}>{surah}:{item.a}</Text>
                   <View style={{ flexDirection: 'row', gap: 18 }}>
+                    {canRecite() && (
+                      <Pressable onPress={() => { setMsg(null); recite(surah, item.a); }} hitSlop={8} accessibilityRole="button">
+                        <Text style={{ color: theme.fg, fontFamily: FONTS.uiBold, fontSize: 14 }}>▶ {t('audio.playFrom')}</Text>
+                      </Pressable>
+                    )}
                     <Pressable onPress={() => setShareAyah(item.a)} hitSlop={8} accessibilityRole="button">
                       <Text style={{ color: theme.fg, fontFamily: FONTS.uiBold, fontSize: 14 }}>↗ {t('share.button')}</Text>
                     </Pressable>
@@ -251,6 +317,7 @@ function Reader({ surah, startAyah, state, update, lang, theme, listRef, selecte
         ListFooterComponent={
           <View style={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}>
             <Text style={{ color: theme.muted, fontFamily: FONTS.ui, fontSize: 13, textAlign: 'center' }}>{t('quran.credit')}</Text>
+            {canRecite() && <Text style={{ color: theme.muted, fontFamily: FONTS.ui, fontSize: 13, textAlign: 'center' }}>{t('audio.credit')}</Text>}
             {onNext && (
               <Pressable onPress={onNext} style={[styles.next, { backgroundColor: theme.brass }]}>
                 <Text style={{ color: theme.bg, fontFamily: FONTS.uiBold, fontSize: 16 }}>{t('quran.nextSurah', { name: surahInfo(surah + 1).name })}</Text>
@@ -291,6 +358,7 @@ const styles = StyleSheet.create({
   ayahAr: { fontFamily: FONTS.ar, textAlign: 'right', writingDirection: 'rtl' },
   ayahTr: { fontFamily: FONTS.ui },
   ur: { textAlign: 'right', writingDirection: 'rtl', fontFamily: undefined },
+  offRow: { flexDirection: 'row', gap: 14, alignItems: 'center', marginTop: 6 },
   ayahTools: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   next: { paddingVertical: 12, paddingHorizontal: 20, borderRadius: 999 },
   menu: { position: 'absolute', minWidth: 200, borderWidth: 1, borderRadius: 14, paddingVertical: 6, zIndex: 10, elevation: 8, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } },
