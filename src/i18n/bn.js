@@ -267,6 +267,8 @@ export default {
   'audio.next': 'পরের আয়াত',
   'audio.stop': 'বন্ধ',
   'audio.credit': 'তিলাওয়াত: মিশারি রাশিদ আল-আফাসি (Islamic Network)।',
+  'audio.nowReciting': 'এখন তিলাওয়াত হচ্ছে',
+  'audio.repeatEach': 'প্রতিটি আয়াত পুনরাবৃত্তি',
 
   'n.timeFor': '{name}-এর সময়',
   'n.timeBody': '{place}-এ এখন {name}-এর সময়।',

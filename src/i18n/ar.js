@@ -268,6 +268,8 @@ export default {
   'audio.next': 'الآية التالية',
   'audio.stop': 'إيقاف',
   'audio.credit': 'التلاوة: مشاري راشد العفاسي (Islamic Network).',
+  'audio.nowReciting': 'يُتلى الآن',
+  'audio.repeatEach': 'تكرار كل آية',
 
   'n.timeFor': 'حان وقت {name}',
   'n.timeBody': 'حان وقت صلاة {name} في {place}.',

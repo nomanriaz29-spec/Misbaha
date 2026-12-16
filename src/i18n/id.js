@@ -267,6 +267,8 @@ export default {
   'audio.next': 'Ayat berikutnya',
   'audio.stop': 'Berhenti',
   'audio.credit': 'Tilawah: Mishary Rashid Alafasy (Islamic Network).',
+  'audio.nowReciting': 'Sedang dibacakan',
+  'audio.repeatEach': 'Ulangi setiap ayat',
 
   'n.timeFor': 'Waktunya {name}',
   'n.timeBody': 'Sudah masuk waktu {name} di {place}.',

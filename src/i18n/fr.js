@@ -271,6 +271,8 @@ export default {
   'audio.next': 'Verset suivant',
   'audio.stop': 'Arrêter',
   'audio.credit': 'Récitation : Mishary Rashid Alafasy (Islamic Network).',
+  'audio.nowReciting': 'Récitation en cours',
+  'audio.repeatEach': 'Répéter chaque verset',
 
   'n.timeFor': 'C’est l’heure de {name}',
   'n.timeBody': 'C’est l’heure de {name} à {place}.',

@@ -268,6 +268,8 @@ export default {
   'audio.next': 'اگلی آیت',
   'audio.stop': 'بند کریں',
   'audio.credit': 'تلاوت: مشاری راشد العفاسی (Islamic Network)۔',
+  'audio.nowReciting': 'ابھی تلاوت ہو رہی ہے',
+  'audio.repeatEach': 'ہر آیت دہرائیں',
 
   'n.timeFor': '{name} کا وقت',
   'n.timeBody': '{place} میں {name} کا وقت ہو گیا ہے۔',

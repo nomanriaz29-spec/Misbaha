@@ -267,6 +267,8 @@ export default {
   'audio.next': 'Sonraki ayet',
   'audio.stop': 'Durdur',
   'audio.credit': 'Tilavet: Mişari Raşid el-Afasi (Islamic Network).',
+  'audio.nowReciting': 'Şimdi okunuyor',
+  'audio.repeatEach': 'Her ayeti tekrarla',
 
   'n.timeFor': '{name} vakti',
   'n.timeBody': '{place} için {name} vakti girdi.',
