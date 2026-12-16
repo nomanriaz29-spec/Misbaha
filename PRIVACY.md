@@ -1,6 +1,6 @@
 # Ratb Privacy Policy
 
-_Last updated: 7 November 2026_
+_Last updated: 16 December 2026_
 
 Ratb is a tasbeeh counter with prayer-time reminders, duas and a Qibla finder. It has no accounts, no ads, no analytics and no servers.
 
@@ -16,6 +16,9 @@ If you tap "Find mosques near me" (Prayers → My mosque), Ratb sends your locat
 Ratb does not send your location anywhere else.
 
 Ratb never uses your location in the background. You can turn off location access in your phone's settings at any time and choose a city instead.
+
+## Quran recitation
+When you tap Listen or save a surah for offline, Ratb downloads the recitation audio, one verse at a time, from the Islamic Network audio service (cdn.islamic.network, part of AlQuran.cloud). Each request asks only for a verse's audio file. It carries no name, account, location or device identifier, though, like any internet request, it reveals your IP address to that service. Surahs you save for offline are stored only on your phone, and you can remove them in the app at any time.
 
 ## Compass
 The Qibla finder reads your phone's compass heading only while that screen is open. The heading is not stored.
