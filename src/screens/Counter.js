@@ -40,7 +40,13 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
   const [stageH, setStageH] = useState(0);
   const [restH, setRestH] = useState(0); // height of everything in the middle except the ring
   const ringSize = stageH && restH ? Math.max(120, Math.min(baseRing, stageH - restH - 8)) : baseRing;
-  const tight = stageH && restH && stageH - restH - 8 < 150; // still no room: drop the meaning line
+  // Whether to drop the meaning line is decided from the height WITHOUT that line, plus the line's own
+  // height. Measuring with the line included made it flicker: shown -> no room -> hidden -> room -> shown...
+  const [restHadMean, setRestHadMean] = useState(false); // was the meaning line on screen when restH was measured
+  const [meanH, setMeanH] = useState(0); // last measured height of the meaning line (kept while hidden)
+  const meanShown = useRef(false);
+  const restNoMean = restH ? Math.max(0, restH - (restHadMean ? meanH : 0)) : 0;
+  const tight = stageH && restNoMean && stageH - restNoMean - (meanH || 20) - 8 < 150; // still no room: drop the meaning line
   // Jamaat card: swipe it up (or tap ×) to hide it until the next jamaat.
   const jamaatY = useRef(new Animated.Value(0)).current;
   const hideJamaat = () => Animated.timing(jamaatY, { toValue: -120, duration: 180, useNativeDriver: true }).start(() => { onHideJamaat && onHideJamaat(); jamaatY.setValue(0); });
@@ -141,6 +147,8 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
   const name = k.type === 'set' ? setName(k.id) : k.type === 'dua' ? duaField(k.id, 'title') : dhikrName(k.item);
   const title = k.type === 'dua' ? duaField(k.id, 'title') : k.item.isName ? k.item.tr : !isRTL() || k.item.custom ? k.item.tr : null;
   const meaning = k.type === 'dua' ? duaField(k.id, 'for') : k.item.custom ? k.item.en : k.item.isName ? nameMeaning(k.item.num) : dhikrMeaning(k.item.id);
+  const showMean = !k.done && height > 680 && !tight && !!(meaning || k.item.ref);
+  meanShown.current = showMean;
   const recs = k.done ? recommend(progress.cur, settings) : [];
 
   return (
@@ -220,7 +228,11 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
 
       <Pressable style={styles.stage} onPressIn={inc} onLayout={(e) => setStageH(Math.round(e.nativeEvent.layout.height))}
         accessibilityRole="button" accessibilityLabel={k.done ? t('counter.doneA11y', { name }) : t('counter.countA11y', { name })}>
-        <View style={styles.stageIn} onLayout={(e) => setRestH(Math.max(0, Math.round(e.nativeEvent.layout.height - ringSize)))}>
+        <View style={styles.stageIn} onLayout={(e) => {
+          const rest = Math.max(0, Math.round(e.nativeEvent.layout.height - ringSize));
+          setRestH(rest);
+          setRestHadMean(meanShown.current);
+        }}>
         {arText ? <Text style={[styles.ar, long && styles.arLong, veryLong && styles.arVeryLong, { color: theme.fg }]}>{arText}</Text> : null}
         <View ref={refs.ring} collapsable={false} style={{ width: ringSize, height: ringSize }}>
           <BeadRing size={ringSize} n={n} filled={filled} theme={theme} />
@@ -247,8 +259,9 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
           <>
             <View style={{ alignItems: 'center', gap: 3, maxWidth: 340 }}>
               {title ? <Text style={[styles.tr, { color: theme.fg }]} numberOfLines={3}>{title}</Text> : null}
-              {height > 680 && !tight && (meaning || k.item.ref) ? (
-                <Text style={[styles.mean, { color: theme.muted }]} numberOfLines={3}>
+              {showMean ? (
+                <Text style={[styles.mean, { color: theme.muted }]} numberOfLines={3}
+                  onLayout={(e) => { const h = Math.round(e.nativeEvent.layout.height) + 3; if (Math.abs(h - meanH) > 1) setMeanH(h); }}>
                   {[meaning, k.item.ref].filter(Boolean).join(' · ')}
                 </Text>
               ) : null}
