@@ -2,15 +2,17 @@ name: iPad screenshots
 
 # Installs an iOS Simulator build from EAS (profile "simulator") on an iPad simulator,
 # walks through the app with Maestro (ci/maestro/ipad.yaml) and uploads the screenshots.
+# Runs when this file or the flow changes on a release branch; the build URL is in ci/maestro/app_url.txt.
 on:
+  push:
+    branches: ['release-*']
+    paths:
+      - '.github/workflows/ipad-shots.yml'
+      - 'ci/maestro/**'
   workflow_dispatch:
-    inputs:
-      app_url:
-        description: URL of the simulator build (.tar.gz) from expo.dev
-        required: true
-      device:
-        description: Simulator name prefix
-        default: iPad Pro 13-inch
+
+env:
+  DEVICE: iPad Pro 13-inch
 
 jobs:
   shots:
@@ -22,7 +24,7 @@ jobs:
       - name: Get the app
         run: |
           mkdir -p build out
-          curl -fsSL "${{ inputs.app_url }}" -o build/app.tar.gz
+          curl -fsSL "$(cat ci/maestro/app_url.txt)" -o build/app.tar.gz
           tar -xzf build/app.tar.gz -C build
           ls build
 
@@ -31,7 +33,7 @@ jobs:
           UDID=$(xcrun simctl list devices available -j | python3 -c "
           import json, sys
           d = json.load(sys.stdin)['devices']
-          c = [x for k, v in d.items() if 'iOS' in k for x in v if x['name'].startswith('${{ inputs.device }}')]
+          c = [x for k, v in d.items() if 'iOS' in k for x in v if x['name'].startswith('$DEVICE')]
           print(c[-1]['udid'] if c else '')")
           if [ -z "$UDID" ]; then xcrun simctl list devices available; exit 1; fi
           echo "UDID=$UDID" >> "$GITHUB_ENV"
