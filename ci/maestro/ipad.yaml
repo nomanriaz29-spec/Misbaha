@@ -31,8 +31,14 @@ appId: com.nomanriaz.misbaha
 - waitForAnimationToEnd
 - takeScreenshot: 02-quran-list
 - tapOn: "Search by name or number"
-- inputText: "67"
-- hideKeyboard
+- retry:
+    maxRetries: 3
+    commands:
+      - eraseText: 6
+      - inputText: "67"
+      - extendedWaitUntil:
+          visible: ".*Al-Mulk.*"
+          timeout: 6000
 - tapOn: ".*Al-Mulk.*"
 - waitForAnimationToEnd
 - takeScreenshot: 03-quran-reader
