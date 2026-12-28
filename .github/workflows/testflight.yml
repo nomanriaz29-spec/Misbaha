@@ -13,6 +13,11 @@ on:
         type: choice
         options: [ios, android, all]
         default: ios
+      profile:
+        description: Build profile (simulator = iOS Simulator app for checking layouts, not submitted)
+        type: choice
+        options: [production, simulator]
+        default: production
 
 permissions:
   contents: write # to save the updated package-lock.json back to the repo
@@ -68,7 +73,11 @@ jobs:
 
       - name: Build and submit
         run: |
-          eas build --platform ${{ inputs.platform }} --profile production \
-            --non-interactive --auto-submit --no-wait
+          if [ "${{ inputs.profile }}" = simulator ]; then
+            eas build --platform ios --profile simulator --non-interactive --no-wait
+          else
+            eas build --platform ${{ inputs.platform }} --profile production \
+              --non-interactive --auto-submit --no-wait
+          fi
           echo "### Build started on Expo" >> "$GITHUB_STEP_SUMMARY"
           echo "Follow it at https://expo.dev (Builds). When it finishes it is uploaded to App Store Connect automatically; TestFlight shows it after Apple's processing (usually 10-30 minutes)." >> "$GITHUB_STEP_SUMMARY"
