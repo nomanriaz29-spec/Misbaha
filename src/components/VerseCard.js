@@ -8,6 +8,7 @@ import { arabic, translation, arabicNumber } from '../lib/quran';
 import { verseLabel } from '../lib/verseOfDay';
 import { t, getLang } from '../i18n';
 import { FONTS } from '../theme';
+import { ORIENTATIONS } from '../lib/layout';
 
 // A verse as a shareable picture: Arabic, one translation, the reference and a small Ratb mark.
 // Always drawn in the dark brand colours so it looks the same whatever the phone's theme.
@@ -74,7 +75,7 @@ export default function VerseCard({ verse, trLang, onClose, theme }) {
     Share.share({ message: [ar + ' ﴿' + arabicNumber(a) + '﴾', tr, label, t('share.footer') + ' ' + APP_LINK].filter(Boolean).join('\n\n') }).catch(() => {});
 
   return (
-    <Modal visible animationType="slide" transparent onRequestClose={onClose}>
+    <Modal visible animationType="slide" transparent onRequestClose={onClose} supportedOrientations={ORIENTATIONS}>
       <SafeAreaView style={[styles.wrap, { backgroundColor: theme.dark ? 'rgba(0,0,0,0.88)' : 'rgba(10,17,16,0.86)' }]}>
         <ScrollView contentContainerStyle={styles.center} bounces={false}>
           <View style={{ width: W * scale, height: L.h * scale }}>

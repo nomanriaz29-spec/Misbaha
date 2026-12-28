@@ -5,6 +5,7 @@ import { surahInfo, arabic, translation, arabicNumber, BISMILLAH, hasBismillahHe
 import { t, getLang } from '../i18n';
 import VerseCard from '../components/VerseCard';
 import { FONTS } from '../theme';
+import { ORIENTATIONS, useLayout } from '../lib/layout';
 import RecitePlayer, { useRecitation } from '../components/RecitePlayer';
 import { play as recite, toggle as toggleRecite, isAvailable as canRecite, canSaveOffline, RECITER, isSurahSaved, saveSurah, removeSurah } from '../lib/recitation';
 
@@ -15,6 +16,7 @@ const ALL = Array.from({ length: 114 }, (_, i) => i + 1);
 
 // Quran reader: surah list with search, continue reading, bookmarks and a Friday shortcut to al-Kahf.
 export default function Quran({ visible, onClose, openSurah, theme }) {
+  const { side } = useLayout(0, 760); // a readable column in the middle on tablets
   const lang = getLang();
   const [state, setState] = useState(null);
   const [surah, setSurah] = useState(null);
@@ -55,8 +57,8 @@ export default function Quran({ visible, onClose, openSurah, theme }) {
   const isFriday = new Date().getDay() === 5;
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={() => (surah ? setSurah(null) : onClose())} presentationStyle="fullScreen">
-      <SafeAreaView style={[styles.wrap, { backgroundColor: theme.bg }]}>
+    <Modal visible={visible} animationType="slide" onRequestClose={() => (surah ? setSurah(null) : onClose())} presentationStyle="fullScreen" supportedOrientations={ORIENTATIONS}>
+      <SafeAreaView style={[styles.wrap, { backgroundColor: theme.bg, paddingHorizontal: side }]}>
         {!surah || !state ? (
           <>
             <View style={styles.head}>
@@ -211,7 +213,7 @@ function Reader({ surah, startAyah, state, update, lang, theme, listRef, selecte
           </Pressable>
         </View>
       </View>
-      <Modal visible={!!menu} transparent animationType="fade" onRequestClose={() => setMenu(null)}>
+      <Modal visible={!!menu} transparent animationType="fade" onRequestClose={() => setMenu(null)} supportedOrientations={ORIENTATIONS}>
         <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenu(null)} accessibilityLabel={t('quran.trPick')} />
         {menu && (
           <View style={[styles.menu, { top: menu.y, right: menu.right, backgroundColor: theme.surface, borderColor: theme.line }]}>

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Ratb",
     "slug": "misbaha",
-    "version": "1.0.6",
+    "version": "1.0.7",
     "runtimeVersion": {
       "policy": "fingerprint"
     },
@@ -19,7 +19,8 @@
       "appleTeamId": "J42F53B44H",
       "bundleIdentifier": "com.nomanriaz.misbaha",
       "buildNumber": "1",
-      "supportsTablet": false,
+      "supportsTablet": true,
+      "requireFullScreen": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSSupportsLiveActivities": true

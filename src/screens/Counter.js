@@ -15,6 +15,7 @@ import { toHijri, formatHijri, isRamadan } from '../lib/hijri';
 import { t, getLang, isRTL } from '../i18n';
 import { FONTS, FILL } from '../theme';
 import { setFinished } from '../lib/review';
+import { isTabletSize, sidePad } from '../lib/layout';
 
 const blank = { step: 0, c: 0, extra: false };
 
@@ -34,7 +35,9 @@ const until = (ms) => {
 export default function Counter({ theme, progress, setProgress, settings, next, jamaat, onOpenMosque, onHideJamaat, onHideIshraq, onChoose, onOpenLibrary, onOpenDuas, onOpenSchedule, onOpenQibla, onOpenHistory, onOpenQuran, onOpenSettings, tour, onTourEnd }) {
   useKeepAwake();
   const { width, height } = useWindowDimensions();
-  const baseRing = Math.min(width * 0.74, 290, height * 0.32);
+  const tablet = isTabletSize(width, height);
+  const side = sidePad(width, 16, 640); // cards and the tab bar stay a column in the middle on tablets
+  const baseRing = Math.min(width * 0.74, tablet ? 400 : 290, height * 0.32);
   // Everything in the middle must fit between the cards at the top and the tab bar:
   // measure the space and the text around the ring, and shrink the ring when a long dhikr needs room.
   const [stageH, setStageH] = useState(0);
@@ -152,7 +155,7 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
   const recs = k.done ? recommend(progress.cur, settings) : [];
 
   return (
-    <SafeAreaView style={[styles.wrap, { backgroundColor: theme.bg }]}>
+    <SafeAreaView style={[styles.wrap, { backgroundColor: theme.bg, paddingHorizontal: side }]}>
       <View style={styles.top}>
         <Pressable ref={refs.history} onPress={onOpenHistory} accessibilityRole="button" accessibilityLabel={t('history.title')} hitSlop={8} style={{ flexShrink: 1 }}>
           <Text style={[styles.brand, { color: theme.fg }]}>{t('app.name')}</Text>
@@ -226,7 +229,7 @@ export default function Counter({ theme, progress, setProgress, settings, next, 
         </View>
       )}
 
-      <Pressable style={styles.stage} onPressIn={inc} onLayout={(e) => setStageH(Math.round(e.nativeEvent.layout.height))}
+      <Pressable style={[styles.stage, { marginHorizontal: 16 - side }]} onPressIn={inc} onLayout={(e) => setStageH(Math.round(e.nativeEvent.layout.height))}
         accessibilityRole="button" accessibilityLabel={k.done ? t('counter.doneA11y', { name }) : t('counter.countA11y', { name })}>
         <View style={styles.stageIn} onLayout={(e) => {
           const rest = Math.max(0, Math.round(e.nativeEvent.layout.height - ringSize));

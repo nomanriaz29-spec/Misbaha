@@ -3,11 +3,12 @@ import { Modal, View, Text, Pressable, ScrollView, StyleSheet } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FONTS } from '../theme';
 import { t } from '../i18n';
+import { ORIENTATIONS } from '../lib/layout';
 
 export default function Sheet({ visible, title, onClose, theme, children }) {
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent supportedOrientations={ORIENTATIONS}>
       <View style={[styles.wrap, { backgroundColor: theme.scrim }]}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={t('common.close')} />
         <View style={[styles.sheet, { backgroundColor: theme.bg, borderColor: theme.line, paddingBottom: insets.bottom }]}>
@@ -35,7 +36,7 @@ export function Group({ label, theme, children }) {
 
 const styles = StyleSheet.create({
   wrap: { flex: 1 },
-  sheet: { maxHeight: '88%', borderTopLeftRadius: 22, borderTopRightRadius: 22, borderTopWidth: 1 },
+  sheet: { maxHeight: '88%', width: '100%', maxWidth: 760, alignSelf: 'center', borderTopLeftRadius: 22, borderTopRightRadius: 22, borderTopWidth: 1 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 16, paddingBottom: 8 },
   title: { fontFamily: FONTS.numMed, fontSize: 25 },
   done: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1 },

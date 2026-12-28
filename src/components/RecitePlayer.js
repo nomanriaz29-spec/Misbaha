@@ -4,6 +4,7 @@ import { subscribe, toggle, step, stop, setRepeat, REPEATS, RECITER } from '../l
 import { surahInfo, arabic, arabicNumber } from '../lib/quran';
 import { t } from '../i18n';
 import { FONTS } from '../theme';
+import { ORIENTATIONS, useLayout } from '../lib/layout';
 
 export function useRecitation() {
   const [rs, setRs] = useState(null);
@@ -14,6 +15,7 @@ export function useRecitation() {
 // Bottom bar in the Quran screens while a recitation is playing or paused.
 // Tapping it opens the full "Now reciting" panel.
 export default function RecitePlayer({ theme, onOpen }) {
+  const { side: panelSide } = useLayout(0, 760); // centred panel on tablets
   const rs = useRecitation();
   const [full, setFull] = useState(false);
   if (!rs || !rs.active || !rs.s) return null;
@@ -33,9 +35,9 @@ export default function RecitePlayer({ theme, onOpen }) {
         <Round size={48} label="⏭" a11y={t('audio.next')} onPress={() => step(1)} theme={theme} />
       </View>
 
-      <Modal visible={full} transparent animationType="slide" onRequestClose={() => setFull(false)}>
+      <Modal visible={full} transparent animationType="slide" onRequestClose={() => setFull(false)} supportedOrientations={ORIENTATIONS}>
         <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.45)' }]} onPress={() => setFull(false)} accessibilityLabel={t('common.done')} />
-        <View style={[styles.sheet, { backgroundColor: theme.bg, borderColor: theme.line }]}>
+        <View style={[styles.sheet, { left: panelSide, right: panelSide, backgroundColor: theme.bg, borderColor: theme.line }]}>
           <Pressable onPress={() => setFull(false)} hitSlop={12} style={styles.grab} accessibilityRole="button" accessibilityLabel={t('common.done')}>
             <View style={[styles.grabBar, { backgroundColor: theme.line }]} />
           </Pressable>

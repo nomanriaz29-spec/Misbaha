@@ -2,12 +2,13 @@ import React from 'react';
 import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
 import { t } from '../i18n';
 import { FONTS } from '../theme';
+import { ORIENTATIONS } from '../lib/layout';
 
 // "A new version is out" card (store update), and a small "Update ready · Restart" bar (over-the-air fix).
 export function StoreUpdateCard({ info, onUpdate, onLater, theme }) {
   if (!info) return null;
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={info.force ? undefined : onLater}>
+    <Modal visible transparent animationType="fade" onRequestClose={info.force ? undefined : onLater} supportedOrientations={ORIENTATIONS}>
       <View style={styles.dim}>
         <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
           <Text style={[styles.title, { color: theme.fg }]}>{t('update.title')}</Text>

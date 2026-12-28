@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, ScrollView, ActivityIndicator, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useLayout } from '../lib/layout';
 import BeadRing from '../components/BeadRing';
 import { detectLocation, CITIES } from '../lib/location';
 import { defaultsForCountry } from '../lib/prayer';
@@ -9,6 +10,7 @@ import { FONTS } from '../theme';
 import { t } from '../i18n';
 
 export default function Onboarding({ theme, onDone }) {
+  const { side } = useLayout(24, 560);
   const [step, setStep] = useState('location'); // location | cities | notify
   const [loc, setLoc] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -41,7 +43,7 @@ export default function Onboarding({ theme, onDone }) {
   );
 
   return (
-    <SafeAreaView style={[styles.wrap, { backgroundColor: theme.bg }]}>
+    <SafeAreaView style={[styles.wrap, { backgroundColor: theme.bg, paddingHorizontal: side }]}>
       {step === 'cities' ? (
         <View style={{ flex: 1, gap: 12 }}>
           <Text style={[styles.h, { color: theme.fg, fontSize: 26 }]}>{t('onb.chooseCity')}</Text>

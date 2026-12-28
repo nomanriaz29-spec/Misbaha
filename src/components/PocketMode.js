@@ -4,6 +4,7 @@ import { startVolumeCounting, hasVolumeCounting } from '../../modules/ratb-keys'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '../i18n';
 import { FONTS } from '../theme';
+import { ORIENTATIONS } from '../lib/layout';
 
 // Count without looking: a black, full-screen tap area (saves battery on OLED screens).
 // Every tap gives a firm buzz, every 33 a double buzz, and the target a long pattern
@@ -63,7 +64,7 @@ export default function PocketMode({ visible, onClose, onTap, count, target, nam
     );
   }
   return (
-    <Modal visible={visible} animationType="fade" onRequestClose={onClose} statusBarTranslucent supportedOrientations={['portrait']}>
+    <Modal visible={visible} animationType="fade" onRequestClose={onClose} statusBarTranslucent supportedOrientations={ORIENTATIONS}>
       {body}
     </Modal>
   );
