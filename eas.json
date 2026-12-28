@@ -20,6 +20,14 @@
       },
       "channel": "production",
       "autoIncrement": true
+    },
+    "simulator": {
+      "extends": "production",
+      "autoIncrement": false,
+      "distribution": "internal",
+      "ios": {
+        "simulator": true
+      }
     }
   },
   "submit": {
