@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="iPad Pro 13-inch (M4) - iOS 26.2 - F8B2795B-4B76-44F3-9006-7A086BBA7B13" tests="1" failures="0" time="479.562" timestamp="2026-12-28T18:01:31">
+    <testcase id="ipad" name="ipad" classname="ipad" file="/Users/runner/work/Misbaha/Misbaha/ci/maestro/ipad.yaml" time="479.084" timestamp="2026-12-28T18:01:32" status="SUCCESS"/>
+  </testsuite>
+</testsuites>
