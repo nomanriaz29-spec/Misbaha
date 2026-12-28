@@ -1,0 +1,66 @@
+name: iPad screenshots
+
+# Installs an iOS Simulator build from EAS (profile "simulator") on an iPad simulator,
+# walks through the app with Maestro (ci/maestro/ipad.yaml) and uploads the screenshots.
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: URL of the simulator build (.tar.gz) from expo.dev
+        required: true
+      device:
+        description: Simulator name prefix
+        default: iPad Pro 13-inch
+
+jobs:
+  shots:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the app
+        run: |
+          mkdir -p build out
+          curl -fsSL "${{ inputs.app_url }}" -o build/app.tar.gz
+          tar -xzf build/app.tar.gz -C build
+          ls build
+
+      - name: Boot the iPad
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          d = json.load(sys.stdin)['devices']
+          c = [x for k, v in d.items() if 'iOS' in k for x in v if x['name'].startswith('${{ inputs.device }}')]
+          print(c[-1]['udid'] if c else '')")
+          if [ -z "$UDID" ]; then xcrun simctl list devices available; exit 1; fi
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3
+          xcrun simctl location "$UDID" set 25.2048,55.2708
+          xcrun simctl ui "$UDID" appearance dark
+          APP=$(find build -maxdepth 2 -name '*.app' | head -1)
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl privacy "$UDID" grant location-always com.nomanriaz.misbaha || true
+
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Walk through the app
+        run: |
+          cd out
+          maestro --device "$UDID" test ../ci/maestro/ipad.yaml --format junit --output report.xml || echo "FLOW_FAILED=1" >> "$GITHUB_ENV"
+          xcrun simctl io "$UDID" screenshot last-screen.png || true
+          ls -la
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ipad-screenshots
+          path: |
+            out/*.png
+            out/report.xml
+            ~/.maestro/tests/**/*

@@ -1,0 +1,73 @@
+# Walks through Ratb on an iPad simulator and screenshots each screen (ipad-shots.yml).
+appId: com.nomanriaz.misbaha
+---
+- launchApp:
+    clearState: true
+    permissions:
+      location: allow
+      notifications: allow
+- extendedWaitUntil:
+    visible: "Use my location"
+    timeout: 30000
+- takeScreenshot: 00-onboarding
+- tapOn: "Use my location"
+- tapOn:
+    text: "Allow While Using App"
+    optional: true
+- extendedWaitUntil:
+    visible: "Turn on reminders"
+    timeout: 20000
+- tapOn: "Turn on reminders"
+- tapOn:
+    text: "Allow"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    text: "Skip"
+    optional: true
+- waitForAnimationToEnd
+- tapOn:
+    point: "50%,52%"
+    repeat: 12
+- waitForAnimationToEnd
+- takeScreenshot: 01-counter
+- tapOn: "Quran"
+- waitForAnimationToEnd
+- takeScreenshot: 02-quran-list
+- tapOn: "Search by name or number"
+- inputText: "67"
+- hideKeyboard
+- tapOn: "Al-Mulk"
+- waitForAnimationToEnd
+- takeScreenshot: 03-quran-reader
+- tapOn: "Listen"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 20000
+- swipe:
+    direction: UP
+    duration: 600
+- waitForAnimationToEnd
+- takeScreenshot: 04-reciting
+- tapOn:
+    text: "Al-Mulk · 1|Al-Mulk.*"
+    index: 0
+    optional: true
+- stopApp
+- launchApp
+- waitForAnimationToEnd
+- tapOn: "Prayers"
+- waitForAnimationToEnd
+- takeScreenshot: 05-prayers
+- tapOn: "Done"
+- tapOn: "History ›"
+- waitForAnimationToEnd
+- takeScreenshot: 06-history
+- tapOn: "Done"
+- tapOn: "Duas"
+- waitForAnimationToEnd
+- takeScreenshot: 07-duas
+- tapOn: "Done"
+- tapOn: "Adhkar"
+- waitForAnimationToEnd
+- takeScreenshot: 08-adhkar
