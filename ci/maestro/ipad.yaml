@@ -46,7 +46,7 @@ appId: com.nomanriaz.misbaha
 - waitForAnimationToEnd
 - takeScreenshot: 04-reciting
 - tapOn:
-    text: "67:.*"
+    text: "Now reciting.*"
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 04b-now-reciting
@@ -57,7 +57,7 @@ appId: com.nomanriaz.misbaha
 - waitForAnimationToEnd
 - takeScreenshot: 05-prayers
 - tapOn: "Done"
-- tapOn: ".*History ›.*"
+- tapOn: "Your history"
 - waitForAnimationToEnd
 - takeScreenshot: 06-history
 - tapOn: "Done"
