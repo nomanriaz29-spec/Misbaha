@@ -84,7 +84,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for f in *.png; do sips -Z 1400 "$f" --out "small-$f" >/dev/null 2>&1 || true; done
-          git add *.png report.xml crash.txt 2>/dev/null || true
+          git add *.png report.xml; [ -f crash.txt ] && git add crash.txt || true
           git commit -qm "iPad screenshots ${GITHUB_SHA::7}" || true
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-ipad-shots
 
