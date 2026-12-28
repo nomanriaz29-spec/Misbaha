@@ -250,7 +250,7 @@ function Reader({ surah, startAyah, state, update, lang, theme, listRef, selecte
               <View style={styles.audioBox}>
                 <Pressable onPress={listen} accessibilityRole="button" accessibilityLabel={nowA && rs.playing ? t('audio.pause') : t('audio.listen')}
                   style={({ pressed }) => [styles.listenBtn, { backgroundColor: theme.brass }, pressed && { opacity: 0.75 }]}>
-                  <Text style={{ color: theme.bg, fontFamily: FONTS.uiBold, fontSize: 22 }}>{nowA && rs.playing ? '❚❚' : '▶'}</Text>
+                  <Text style={{ color: theme.bg, fontFamily: FONTS.uiBold, fontSize: 22 }}>{nowA && rs.playing ? '❚❚' : '▶\uFE0E'}</Text>
                   <View>
                     <Text style={{ color: theme.bg, fontFamily: FONTS.uiBold, fontSize: 19 }}>{nowA && rs.playing ? t('audio.pause') : t('audio.listen')}</Text>
                     <Text style={{ color: theme.bg, fontFamily: FONTS.ui, fontSize: 13.5, opacity: 0.85 }}>{RECITER.name}</Text>
@@ -305,7 +305,7 @@ function Reader({ surah, startAyah, state, update, lang, theme, listRef, selecte
                     {canRecite() && (
                       <Pressable onPress={() => { setMsg(null); recite(surah, item.a); }} hitSlop={8} accessibilityRole="button"
                         style={[styles.playFrom, { borderColor: theme.brass, backgroundColor: theme.brassSoft }]}>
-                        <Text style={{ color: theme.fg, fontFamily: FONTS.uiBold, fontSize: 15 }}>▶  {t('audio.playFrom')}</Text>
+                        <Text style={{ color: theme.fg, fontFamily: FONTS.uiBold, fontSize: 15 }}>{'▶\uFE0E  '}{t('audio.playFrom')}</Text>
                       </Pressable>
                     )}
                     <Pressable onPress={() => setShareAyah(item.a)} hitSlop={8} accessibilityRole="button">

@@ -30,9 +30,9 @@ export default function RecitePlayer({ theme, onOpen }) {
             {rs.s}:{rs.a}{rs.repeat > 1 ? `  ·  ↻ ×${rs.repeat}` : ''}{busy ? '  ·  …' : ''}
           </Text>
         </Pressable>
-        <Round size={48} label="⏮" a11y={t('audio.prev')} onPress={() => step(-1)} theme={theme} />
-        <Round size={58} main label={rs.playing ? '❚❚' : '▶'} a11y={rs.playing ? t('audio.pause') : t('audio.listen')} onPress={toggle} theme={theme} />
-        <Round size={48} label="⏭" a11y={t('audio.next')} onPress={() => step(1)} theme={theme} />
+        <Round size={48} label={"⏮\uFE0E"} a11y={t('audio.prev')} onPress={() => step(-1)} theme={theme} />
+        <Round size={58} main label={rs.playing ? '❚❚' : '▶\uFE0E'} a11y={rs.playing ? t('audio.pause') : t('audio.listen')} onPress={toggle} theme={theme} />
+        <Round size={48} label={"⏭\uFE0E"} a11y={t('audio.next')} onPress={() => step(1)} theme={theme} />
       </View>
 
       <Modal visible={full} transparent animationType="slide" onRequestClose={() => setFull(false)} supportedOrientations={ORIENTATIONS}>
@@ -62,9 +62,9 @@ export default function RecitePlayer({ theme, onOpen }) {
           <Text style={{ color: theme.muted, fontFamily: FONTS.ui, fontSize: 15, textAlign: 'center' }}>{RECITER.name}</Text>
 
           <View style={styles.controls}>
-            <Round size={64} label="⏮" a11y={t('audio.prev')} onPress={() => step(-1)} theme={theme} big />
-            <Round size={88} main label={rs.playing ? '❚❚' : '▶'} a11y={rs.playing ? t('audio.pause') : t('audio.listen')} onPress={toggle} theme={theme} big />
-            <Round size={64} label="⏭" a11y={t('audio.next')} onPress={() => step(1)} theme={theme} big />
+            <Round size={64} label={"⏮\uFE0E"} a11y={t('audio.prev')} onPress={() => step(-1)} theme={theme} big />
+            <Round size={88} main label={rs.playing ? '❚❚' : '▶\uFE0E'} a11y={rs.playing ? t('audio.pause') : t('audio.listen')} onPress={toggle} theme={theme} big />
+            <Round size={64} label={"⏭\uFE0E"} a11y={t('audio.next')} onPress={() => step(1)} theme={theme} big />
           </View>
 
           <Text style={{ color: theme.muted, fontFamily: FONTS.uiBold, fontSize: 14, marginBottom: 10 }}>{t('audio.repeatEach')}</Text>
