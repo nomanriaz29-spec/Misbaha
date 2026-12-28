@@ -46,8 +46,7 @@ appId: com.nomanriaz.misbaha
 - waitForAnimationToEnd
 - takeScreenshot: 04-reciting
 - tapOn:
-    text: "Al-Mulk.*"
-    index: 0
+    text: "67:.*"
     optional: true
 - waitForAnimationToEnd
 - takeScreenshot: 04b-now-reciting
@@ -58,7 +57,7 @@ appId: com.nomanriaz.misbaha
 - waitForAnimationToEnd
 - takeScreenshot: 05-prayers
 - tapOn: "Done"
-- tapOn: "History ›"
+- tapOn: ".*History ›.*"
 - waitForAnimationToEnd
 - takeScreenshot: 06-history
 - tapOn: "Done"
@@ -69,3 +68,14 @@ appId: com.nomanriaz.misbaha
 - tapOn: "Adhkar"
 - waitForAnimationToEnd
 - takeScreenshot: 08-adhkar
+- tapOn: "Done"
+# Landscape: iPads can be turned either way
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd
+- takeScreenshot: 09-landscape-counter
+- tapOn: "Quran"
+- waitForAnimationToEnd
+- tapOn: ".*Al-Mulk.*"
+- waitForAnimationToEnd
+- takeScreenshot: 10-landscape-quran
+- setOrientation: PORTRAIT

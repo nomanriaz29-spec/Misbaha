@@ -23,7 +23,7 @@ export default function RecitePlayer({ theme, onOpen }) {
   const busy = rs.buffering && rs.playing;
   return (
     <>
-      <View style={[styles.bar, { backgroundColor: theme.surface, borderColor: theme.brass }]}>
+      <View style={[styles.bar, { left: panelSide + 10, right: panelSide + 10, backgroundColor: theme.surface, borderColor: theme.brass }]}>
         <Pressable onPress={() => setFull(true)} style={styles.barText} accessibilityRole="button" accessibilityLabel={`${t('audio.nowReciting')}: ${info.name} ${rs.s}:${rs.a}`}>
           <Text numberOfLines={1} style={{ color: theme.fg, fontFamily: FONTS.uiBold, fontSize: 18 }}>{info.name}</Text>
           <Text numberOfLines={1} style={{ color: theme.muted, fontFamily: FONTS.ui, fontSize: 14.5, marginTop: 2 }}>
