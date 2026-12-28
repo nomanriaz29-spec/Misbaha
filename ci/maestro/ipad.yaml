@@ -61,6 +61,16 @@ appId: com.nomanriaz.misbaha
 - waitForAnimationToEnd
 - tapOn: "Prayers"
 - waitForAnimationToEnd
+- tapOn:
+    text: "Fajr"
+    optional: true
+- tapOn:
+    text: "Dhuhr"
+    optional: true
+- tapOn:
+    text: "Asr"
+    optional: true
+- waitForAnimationToEnd
 - takeScreenshot: 05-prayers
 - tapOn: "Done"
 - tapOn: "Your history"
