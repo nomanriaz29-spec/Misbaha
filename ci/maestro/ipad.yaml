@@ -1,11 +1,7 @@
 # Walks through Ratb on an iPad simulator and screenshots each screen (ipad-shots.yml).
 appId: com.nomanriaz.misbaha
 ---
-- launchApp:
-    clearState: true
-    permissions:
-      location: allow
-      notifications: allow
+- launchApp
 - extendedWaitUntil:
     visible: "Use my location"
     timeout: 30000

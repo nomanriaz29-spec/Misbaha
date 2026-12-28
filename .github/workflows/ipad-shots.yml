@@ -49,6 +49,18 @@ jobs:
           xcrun simctl install "$UDID" "$APP"
           xcrun simctl privacy "$UDID" grant location-always com.nomanriaz.misbaha || true
 
+      - name: Launch check
+        run: |
+          mkdir -p out
+          xcrun simctl launch "$UDID" com.nomanriaz.misbaha || echo "LAUNCH FAILED"
+          sleep 25
+          xcrun simctl io "$UDID" screenshot out/launch.png
+          xcrun simctl spawn "$UDID" launchctl list | grep -i misbaha || echo "APP NOT RUNNING"
+          ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | tail -5
+          for f in $(ls -t ~/Library/Logs/DiagnosticReports/*Ratb* ~/Library/Logs/DiagnosticReports/*misbaha* 2>/dev/null | head -1); do head -c 6000 "$f"; cp "$f" out/crash.txt; done
+          xcrun simctl spawn "$UDID" log show --last 1m --style compact --predicate 'process == "Ratb" AND (messageType == error OR messageType == fault)' 2>/dev/null | tail -40 || true
+          xcrun simctl terminate "$UDID" com.nomanriaz.misbaha || true
+
       - name: Install Maestro
         run: |
           curl -Ls "https://get.maestro.mobile.dev" | bash
@@ -72,7 +84,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for f in *.png; do sips -Z 1400 "$f" --out "small-$f" >/dev/null 2>&1 || true; done
-          git add *.png report.xml 2>/dev/null || true
+          git add *.png report.xml crash.txt 2>/dev/null || true
           git commit -qm "iPad screenshots ${GITHUB_SHA::7}" || true
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-ipad-shots
 
